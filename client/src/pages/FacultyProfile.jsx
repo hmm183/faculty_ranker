@@ -1,17 +1,24 @@
 import React, { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import ProfileNavbar from '../components/ProfileNavbar';
+import { Link, useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import Navbar from '../components/Navbar';
+import Seo, { SITE_URL } from '../components/Seo';
 import { useAuth } from '../context/AuthContext';
 
+const CATEGORIES = [
+  { key: 'teaching', label: 'Teaching' },
+  { key: 'correction', label: 'Correction' },
+  { key: 'attendance', label: 'Attendance' },
+];
+
 export default function FacultyProfile() {
-  const { id: facultyId } = useParams(); // ✅ Matches :id from the route
+  const { id: facultyId } = useParams();
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
 
-  const API_URL = process.env.REACT_APP_API_URL_FACULTY || 
-    (process.env.REACT_APP_API_URL ? `${process.env.REACT_APP_API_URL}/api/faculty` : null) || 
-    (process.env.REACT_APP_API_BASE ? `${process.env.REACT_APP_API_BASE}/faculty` : null) || 
+  const API_URL = process.env.REACT_APP_API_URL_FACULTY ||
+    (process.env.REACT_APP_API_URL ? `${process.env.REACT_APP_API_URL}/api/faculty` : null) ||
+    (process.env.REACT_APP_API_BASE ? `${process.env.REACT_APP_API_BASE}/faculty` : null) ||
     '/api/faculty';
   const [faculty, setFaculty] = useState(null);
   const [hasRated, setHasRated] = useState(null);
@@ -75,14 +82,17 @@ export default function FacultyProfile() {
     }
   };
 
-  const renderStars = (cat) =>
+  const renderStars = (cat, label) =>
     [1, 2, 3, 4, 5].map((i) => (
       <button
         key={i}
+        type="button"
         onClick={() => handleStarClick(cat, i)}
-        className={`text-3xl ${ratings[cat] >= i ? 'text-yellow-400' : 'text-gray-600'} ${
-          hasRated ? 'cursor-not-allowed' : 'hover:text-yellow-300'
-        }`}
+        aria-label={`Rate ${label.toLowerCase()} ${i} out of 5`}
+        aria-pressed={ratings[cat] >= i}
+        className={`text-3xl leading-none transition-colors ${
+          ratings[cat] >= i ? 'text-amber-400' : 'text-gray-600'
+        } ${hasRated ? 'cursor-not-allowed' : 'hover:text-amber-300'}`}
       >
         ★
       </button>
@@ -90,27 +100,40 @@ export default function FacultyProfile() {
 
   if (error) {
     return (
-      <div className="pt-20 text-center text-red-400">
-        <title>Error - Faculty Ranker</title>
-        <meta name="description" content="An error occurred while loading this faculty profile on VIT-AP Faculty Ranker." />
-        {error}
-        <br />
-        <button
-          onClick={() => navigate('/')}
-          className="mt-4 px-4 py-2 bg-gray-700 rounded"
-        >
-          Go Back
-        </button>
+      <div className="min-h-screen bg-gray-900 text-white">
+        <Seo
+          title="Faculty not found - VIT-AP Faculty Ranker"
+          description="This faculty profile could not be loaded."
+          path={`/faculty/${facultyId}`}
+          noindex
+        />
+        <Navbar />
+        <main className="mx-auto max-w-xl px-4 py-20 text-center">
+          <p className="text-gray-300">{error}</p>
+          <button
+            onClick={() => navigate('/facultyList')}
+            className="mt-6 rounded-md border border-gray-700 px-4 py-2 text-sm text-gray-200 hover:bg-gray-800"
+          >
+            Back to faculty list
+          </button>
+        </main>
       </div>
     );
   }
 
   if (faculty === null || hasRated === null) {
     return (
-      <div className="pt-20 flex justify-center text-white text-xl">
-        <title>Loading Faculty Profile - Faculty Ranker</title>
-        <meta name="description" content="Loading reviews, ratings, and student feedback for VIT-AP faculty." />
-        Loading…
+      <div className="min-h-screen bg-gray-900 text-white">
+        <Seo
+          title="Faculty profile - VIT-AP Faculty Ranker"
+          description="Ratings and student feedback for VIT-AP faculty."
+          path={`/faculty/${facultyId}`}
+        />
+        <Navbar />
+        <main className="flex items-center justify-center gap-3 py-24 text-gray-400">
+          <span className="h-5 w-5 animate-spin rounded-full border-2 border-gray-600 border-t-blue-500" />
+          Loading profile...
+        </main>
       </div>
     );
   }
@@ -127,64 +150,129 @@ export default function FacultyProfile() {
     image_url,
   } = faculty;
 
-  return (
-    <div className="pt-14 pb-10 min-h-screen bg-gray-900 text-white">
-      <title>{`${name} - VIT-AP Faculty Rating & Reviews | Faculty Ranker`}</title>
-      <meta name="description" content={`Read reviews and ratings for Prof. ${name} in the ${department || 'VIT-AP'} department. Teaching: ${(teaching_rating || 0).toFixed(2)} ⭐, Correction: ${(correction_rating || 0).toFixed(2)} ⭐, Attendance: ${(attendance_rating || 0).toFixed(2)} ⭐.`} />
-      <meta name="keywords" content={`VIT AP, ${name}, ${name} reviews, ${name} rating, ${department || 'VIT AP'} faculty`} />
-      <link rel="canonical" href={`https://vitap-faculty-ranker.vercel.app/faculty/${facultyId}`} />
+  const summary = [
+    { label: 'Teaching', value: teaching_rating, count: num_teaching_ratings },
+    { label: 'Correction', value: correction_rating, count: num_correction_ratings },
+    { label: 'Attendance', value: attendance_rating, count: num_attendance_ratings },
+  ];
 
-      <ProfileNavbar />
-      <div className="max-w-3xl mx-auto bg-gray-800 rounded-lg shadow-xl p-6 mt-6">
-        <div className="flex items-center space-x-6 mb-6">
+  const profileUrl = `${SITE_URL}/faculty/${facultyId}`;
+  const jsonLd = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Person',
+      '@id': `${profileUrl}#person`,
+      name,
+      url: profileUrl,
+      ...(image_url ? { image: image_url } : {}),
+      jobTitle: 'Faculty',
+      affiliation: { '@type': 'CollegeOrUniversity', name: 'VIT-AP University' },
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Faculty', item: `${SITE_URL}/facultyList` },
+        { '@type': 'ListItem', position: 2, name, item: profileUrl },
+      ],
+    },
+  ];
+
+  const description =
+    `Student ratings for ${name}${department ? ` (${department})` : ''} at VIT-AP: ` +
+    `teaching ${(teaching_rating || 0).toFixed(1)}/5, ` +
+    `correction ${(correction_rating || 0).toFixed(1)}/5, ` +
+    `attendance ${(attendance_rating || 0).toFixed(1)}/5.`;
+
+  return (
+    <div className="min-h-screen bg-gray-900 text-white">
+      <Seo
+        title={`${name} - VIT-AP Faculty Ratings & Reviews | Faculty Ranker`}
+        description={description}
+        path={`/faculty/${facultyId}`}
+        jsonLd={jsonLd}
+      />
+
+      <Navbar />
+
+      <main className="mx-auto max-w-3xl px-4 pb-16 pt-8 sm:px-6">
+        <Link to="/facultyList" className="text-sm text-gray-400 hover:text-white">
+          ← All faculty
+        </Link>
+
+        <header className="mt-6 flex items-center gap-5">
           {image_url ? (
             <img
               src={image_url}
               alt={name}
-              className="w-24 h-24 object-cover rounded-lg border-2 border-gray-700"
+              width="96"
+              height="96"
+              className="h-24 w-24 rounded-lg border border-gray-700 object-cover object-top"
             />
           ) : (
-            <div className="w-24 h-24 flex items-center justify-center text-xs text-gray-400 border-2 border-gray-700 rounded-lg bg-gray-700">
-              Image to be added soon
+            <div className="flex h-24 w-24 items-center justify-center rounded-lg border border-gray-700 bg-gray-800 px-2 text-center text-xs text-gray-500">
+              Photo not available yet
             </div>
           )}
           <div>
-            <h1 className="text-3xl font-bold">{name}</h1>
-            <p className="text-gray-400 text-lg">{department}</p>
+            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{name}</h1>
+            {department && <p className="mt-1 text-gray-400">{department}</p>}
           </div>
-        </div>
+        </header>
 
-        <div className="mb-6 space-y-2 text-gray-300 text-lg">
-          <p>
-            <strong>Teaching:</strong> {(teaching_rating || 0).toFixed(2)} ⭐ ({num_teaching_ratings})
-          </p>
-          <p>
-            <strong>Correction:</strong> {(correction_rating || 0).toFixed(2)} ⭐ ({num_correction_ratings})
-          </p>
-          <p>
-            <strong>Attendance:</strong> {(attendance_rating || 0).toFixed(2)} ⭐ ({num_attendance_ratings})
-          </p>
-        </div>
+        <section className="mt-8" aria-labelledby="ratings-heading">
+          <h2 id="ratings-heading" className="mb-3 text-sm font-semibold uppercase tracking-wider text-gray-400">
+            Student ratings
+          </h2>
+          <dl className="grid gap-3 sm:grid-cols-3">
+            {summary.map(({ label, value, count }) => (
+              <div key={label} className="rounded-lg border border-gray-800 bg-gray-800/50 p-4">
+                <dt className="text-sm text-gray-400">{label}</dt>
+                <dd className="mt-1 text-2xl font-semibold tabular-nums">
+                  {(value || 0).toFixed(2)}
+                  <span className="text-base font-normal text-gray-500"> / 5</span>
+                </dd>
+                <dd className="mt-0.5 text-xs text-gray-500">
+                  {count} {count === 1 ? 'rating' : 'ratings'}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
 
-        <div className="space-y-4 mb-6">
-          {['teaching', 'correction', 'attendance'].map((cat) => (
-            <div key={cat} className="flex items-center space-x-4">
-              <span className="w-28 capitalize text-gray-200 text-lg">{cat}:</span>
-              <div className="flex space-x-1">{renderStars(cat)}</div>
-            </div>
-          ))}
-        </div>
+        <section className="mt-8 rounded-lg border border-gray-800 bg-gray-800/50 p-5" aria-labelledby="rate-heading">
+          <h2 id="rate-heading" className="text-lg font-semibold">
+            {hasRated ? 'You have rated this professor' : 'Rate this professor'}
+          </h2>
+          {!isAuthenticated && (
+            <p className="mt-1 text-sm text-gray-400">
+              <Link to="/login" className="text-blue-400 hover:text-blue-300">Log in</Link> with your
+              VIT-AP email to submit a rating.
+            </p>
+          )}
 
-        <button
-          onClick={handleSubmit}
-          disabled={hasRated}
-          className={`w-full py-2 rounded-md font-semibold text-xl transition ${
-            hasRated ? 'bg-gray-600 cursor-not-allowed' : 'bg-purple-600 hover:bg-purple-700'
-          }`}
-        >
-          {hasRated ? 'Already Rated' : 'Submit Rating'}
-        </button>
-      </div>
+          <div className="mt-5 space-y-4">
+            {CATEGORIES.map(({ key, label }) => (
+              <div key={key} className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                <span className="w-24 text-gray-200">{label}</span>
+                <div className="flex gap-1">{renderStars(key, label)}</div>
+              </div>
+            ))}
+          </div>
+
+          <button
+            onClick={handleSubmit}
+            disabled={hasRated}
+            className={`mt-6 w-full rounded-md py-2.5 text-sm font-semibold transition-colors ${
+              hasRated
+                ? 'cursor-not-allowed bg-gray-700 text-gray-400'
+                : 'bg-blue-600 text-white hover:bg-blue-500'
+            }`}
+          >
+            {hasRated ? 'Already rated' : 'Submit rating'}
+          </button>
+        </section>
+      </main>
     </div>
   );
 }
