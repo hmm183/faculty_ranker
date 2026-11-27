@@ -82,7 +82,7 @@ export default function Login() {
   }
 
   return (
-    <div className="auth-container">
+    <div className="auth-page"><div className="auth-container">
       <Seo
         title="Log in - VIT-AP Faculty Ranker"
         description="Log in to VIT-AP Faculty Ranker to rate your professors and add faculty."
@@ -119,6 +119,6 @@ export default function Login() {
           Don't have an account? <a href="/signup">Sign up</a>
         </p>
       </form>
-    </div>
+    </div></div>
   )
 }

@@ -2,22 +2,35 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Global base layer overrides */
 @layer base {
   html, body, #root {
     @apply m-0 p-0 antialiased;
   }
 
   html {
-    @apply bg-gray-900;
+    @apply bg-paper;
+    scroll-behavior: smooth;
   }
 
   body {
-    @apply bg-gray-900 text-gray-100 min-h-screen font-sans;
+    @apply bg-paper text-ink min-h-screen font-sans;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Override for admin screens that still want dark */
+  body.admin-mode {
+    @apply bg-gray-900 text-gray-100;
   }
 
   :focus-visible {
-    @apply outline-none ring-2 ring-blue-500 ring-offset-2 ring-offset-gray-900;
+    outline: 2px solid #C2512A;
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: #F5E6DF;
+    color: #1A1A1A;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -27,5 +40,18 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
+  }
+}
+
+@layer components {
+  /* Smooth image loading fade-in */
+  .img-fade {
+    @apply transition-opacity duration-300;
+  }
+  .img-fade[data-loaded="false"] {
+    @apply opacity-0;
+  }
+  .img-fade[data-loaded="true"] {
+    @apply opacity-100;
   }
 }

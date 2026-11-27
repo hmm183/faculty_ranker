@@ -3,16 +3,16 @@ import { Link } from 'react-router-dom';
 
 const NotAllowed = () => {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-red-50">
-      <h1 className="text-4xl font-bold text-red-700 mb-4">403 - Access Denied</h1>
-      <p className="text-gray-700 mb-6">
-        Only users with a <strong>@vitapstudent.ac.in</strong> email can sign up or log in.
+    <div className="flex min-h-screen flex-col items-center justify-center bg-paper px-5">
+      <h1 className="font-display text-4xl font-bold text-score-low">403 — Access Denied</h1>
+      <p className="mt-4 max-w-md text-center text-muted">
+        Only users with a <strong className="text-ink">@vitapstudent.ac.in</strong> email can sign up or log in.
       </p>
       <Link
         to="/login"
-        className="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 transition"
+        className="mt-8 rounded-md bg-terra px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-terra-dark"
       >
-        Go Back to Login
+        Go back to login
       </Link>
     </div>
   );

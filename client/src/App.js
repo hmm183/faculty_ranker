@@ -33,7 +33,7 @@ const ProtectedRoute = ({ children, requiresAdmin = false }) => {
 // Public layout wrapper to include the global footer
 const PublicLayout = ({ children }) => {
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-screen bg-paper text-ink">
       <div className="flex-grow">
         {children}
       </div>

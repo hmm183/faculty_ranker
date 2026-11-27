@@ -1,9 +1,11 @@
 # https://www.robotstxt.org/robotstxt.html
 User-agent: *
+Allow: /
 Disallow: /admin
 Disallow: /users
 Disallow: /faculty-management
 Disallow: /add-faculty
 Disallow: /verify
+Disallow: /403
 
 Sitemap: https://vitap-faculty-ranker.vercel.app/sitemap.xml

@@ -1,3 +1,4 @@
+// src/pages/AboutUs.jsx
 import React from 'react';
 import Navbar from '../components/Navbar';
 import Seo, { SITE_URL } from '../components/Seo';
@@ -61,7 +62,7 @@ const AboutUs = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-900 text-white">
+    <div className="min-h-screen bg-paper text-ink">
       <Seo
         title="About Us - VIT-AP Faculty Ranker"
         description="Meet the students who built VIT-AP Faculty Ranker, the platform where VIT-AP students look up and rate professors."
@@ -71,10 +72,12 @@ const AboutUs = () => {
 
       <Navbar />
 
-      <main className="mx-auto max-w-5xl px-4 pb-16 pt-10 sm:px-6">
-        <header className="mb-12 max-w-2xl">
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">About Faculty Ranker</h1>
-          <p className="mt-4 leading-relaxed text-gray-400">
+      <main className="mx-auto max-w-4xl px-5 pb-20 pt-10 sm:px-6">
+        <header className="mb-12">
+          <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
+            About Faculty Ranker
+          </h1>
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted">
             Faculty Ranker lets VIT-AP students search for professors and read ratings for
             teaching, paper correction and attendance. Students rate the professors they have
             studied under, and admins verify new faculty entries before they appear in the list.
@@ -82,38 +85,29 @@ const AboutUs = () => {
         </header>
 
         <section aria-labelledby="team-heading">
-          <h2 id="team-heading" className="mb-6 text-xl font-semibold">
+          <h2 id="team-heading" className="mb-6 font-display text-2xl font-bold">
             The team
           </h2>
 
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="space-y-0 divide-y divide-line border-y border-line">
             {teamMembers.map((member) => (
-              <li
-                key={member.id}
-                className="flex flex-col rounded-lg border border-gray-800 bg-gray-800/50 p-5"
-              >
-                <div className="flex items-center gap-4">
-                  <img
-                    src={member.image}
-                    alt={`Portrait of ${member.name}`}
-                    width="64"
-                    height="64"
-                    loading="lazy"
-                    className="h-16 w-16 rounded-full border border-gray-700 object-cover"
-                  />
-                  <div>
-                    <h3 className="text-lg font-semibold text-white">{member.name}</h3>
-                    <p className="text-sm text-gray-400">{member.role}</p>
-                  </div>
+              <li key={member.id} className="flex gap-5 py-7">
+                <img
+                  src={member.image}
+                  alt={`Portrait of ${member.name}`}
+                  width="80"
+                  height="80"
+                  loading="lazy"
+                  className="h-20 w-20 shrink-0 rounded-full border border-line object-cover object-top"
+                />
+                <div>
+                  <h3 className="font-display text-xl font-semibold">{member.name}</h3>
+                  <p className="text-sm font-semibold text-terra">
+                    {member.role}
+                    <span className="font-normal text-muted"> · {member.specialty}</span>
+                  </p>
+                  <p className="mt-2.5 max-w-2xl leading-relaxed text-muted">{member.contribution}</p>
                 </div>
-
-                <p className="mt-4 flex-1 text-sm leading-relaxed text-gray-300">
-                  {member.contribution}
-                </p>
-
-                <p className="mt-4 border-t border-gray-700 pt-3 text-xs text-gray-500">
-                  {member.specialty}
-                </p>
               </li>
             ))}
           </ul>

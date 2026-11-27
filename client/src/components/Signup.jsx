@@ -45,7 +45,7 @@ function Signup() {
   };
 
   return (
-    <div className="auth-container">
+    <div className="auth-page"><div className="auth-container">
       <Seo
         title="Sign up - VIT-AP Faculty Ranker"
         description="Create a VIT-AP Faculty Ranker account with your VIT-AP student email."
@@ -66,7 +66,7 @@ function Signup() {
         </a>
         <p>Already have an account? <a href="/login">Login</a></p>
       </form>
-    </div>
+    </div></div>
   );
 }
 

@@ -11,8 +11,10 @@ const links = [
 ];
 
 const linkClass = ({ isActive }) =>
-  `text-sm font-medium transition-colors ${
-    isActive ? 'text-white' : 'text-gray-400 hover:text-white'
+  `text-sm tracking-wide transition-colors duration-150 ${
+    isActive
+      ? 'font-semibold text-ink'
+      : 'text-muted hover:text-ink'
   }`;
 
 const Navbar = () => {
@@ -27,46 +29,60 @@ const Navbar = () => {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-gray-800 bg-gray-900/95 backdrop-blur">
+    <header className="sticky top-0 z-50 border-b border-line bg-paper/95 backdrop-blur-sm">
       <nav
-        className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6"
+        className="mx-auto flex h-14 max-w-6xl items-center justify-between px-5 sm:px-6"
         aria-label="Main"
       >
-        <Link to="/facultyList" className="text-base font-semibold tracking-tight text-white">
-          Faculty<span className="text-blue-400">Ranker</span>
+        {/* Logo */}
+        <Link to="/facultyList" className="flex items-center gap-2.5">
+          <span className="font-display text-lg font-bold tracking-tight text-ink">
+            Faculty Ranker
+          </span>
+          <span className="hidden rounded-full bg-terra-light px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-terra sm:inline">
+            VIT-AP
+          </span>
         </Link>
 
-        <div className="hidden items-center gap-6 md:flex">
+        {/* Desktop nav */}
+        <div className="hidden items-center gap-8 md:flex">
           {links.map(({ to, label }) => (
             <NavLink key={to} to={to} className={linkClass}>
               {label}
             </NavLink>
           ))}
+
+          <span className="h-4 w-px bg-line" aria-hidden="true" />
+
           {isAuthenticated ? (
             <button
               onClick={handleLogout}
-              className="rounded-md border border-gray-700 px-3 py-1.5 text-sm font-medium text-gray-200 transition-colors hover:bg-gray-800"
+              className="text-sm text-muted transition-colors hover:text-ink"
             >
               Log out
             </button>
           ) : (
-            <div className="flex items-center gap-3">
-              <Link to="/login" className="text-sm font-medium text-gray-300 hover:text-white">
+            <>
+              <Link
+                to="/login"
+                className="text-sm text-muted transition-colors hover:text-ink"
+              >
                 Log in
               </Link>
               <Link
                 to="/signup"
-                className="rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-blue-500"
+                className="rounded-full border border-ink bg-ink px-4 py-1.5 text-sm font-medium text-paper transition-all hover:bg-transparent hover:text-ink"
               >
                 Sign up
               </Link>
-            </div>
+            </>
           )}
         </div>
 
+        {/* Mobile hamburger */}
         <button
           type="button"
-          className="rounded-md p-2 text-gray-300 hover:bg-gray-800 md:hidden"
+          className="rounded-md p-1.5 text-ink transition-colors hover:bg-line/50 md:hidden"
           onClick={() => setIsMenuOpen((open) => !open)}
           aria-expanded={isMenuOpen}
           aria-controls="mobile-menu"
@@ -76,16 +92,22 @@ const Navbar = () => {
         </button>
       </nav>
 
+      {/* Mobile drawer */}
       {isMenuOpen && (
-        <div id="mobile-menu" className="border-t border-gray-800 bg-gray-900 md:hidden">
-          <div className="mx-auto flex max-w-6xl flex-col px-4 py-2 sm:px-6">
+        <div
+          id="mobile-menu"
+          className="border-t border-line bg-paper md:hidden"
+        >
+          <div className="mx-auto flex max-w-6xl flex-col px-5 py-1 sm:px-6">
             {links.map(({ to, label }) => (
               <NavLink
                 key={to}
                 to={to}
                 onClick={() => setIsMenuOpen(false)}
                 className={({ isActive }) =>
-                  `py-2.5 text-sm font-medium ${isActive ? 'text-white' : 'text-gray-400'}`
+                  `border-b border-line/60 py-3 text-sm ${
+                    isActive ? 'font-semibold text-terra' : 'text-ink'
+                  }`
                 }
               >
                 {label}
@@ -94,7 +116,7 @@ const Navbar = () => {
             {isAuthenticated ? (
               <button
                 onClick={handleLogout}
-                className="py-2.5 text-left text-sm font-medium text-gray-400 hover:text-white"
+                className="py-3 text-left text-sm text-muted"
               >
                 Log out
               </button>
@@ -103,14 +125,14 @@ const Navbar = () => {
                 <Link
                   to="/login"
                   onClick={() => setIsMenuOpen(false)}
-                  className="py-2.5 text-sm font-medium text-gray-400"
+                  className="border-b border-line/60 py-3 text-sm text-ink"
                 >
                   Log in
                 </Link>
                 <Link
                   to="/signup"
                   onClick={() => setIsMenuOpen(false)}
-                  className="py-2.5 text-sm font-medium text-blue-400"
+                  className="py-3 text-sm font-semibold text-terra"
                 >
                   Sign up
                 </Link>

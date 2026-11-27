@@ -1,7 +1,7 @@
 // src/pages/FacultyList.jsx
 import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, X } from 'lucide-react';
+import { Search, Plus } from 'lucide-react';
 import { useDebounce } from '../hooks/useDebounce';
 import FacultyCard from '../components/FacultyCard';
 import Navbar from '../components/Navbar';
@@ -9,7 +9,7 @@ import Seo from '../components/Seo';
 import { getFacultyPage } from '../services/facultyService';
 
 const pageButton =
-  'rounded-md border border-gray-700 px-3 py-1.5 text-sm text-gray-300 transition-colors hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent';
+  'rounded-md border border-line bg-card px-3 py-1.5 text-sm text-ink transition-colors hover:border-ink disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-line';
 
 const FacultyList = () => {
   const [faculties, setFaculties] = useState([]);
@@ -57,7 +57,7 @@ const FacultyList = () => {
         setSearchSuggestions(data.faculty || []);
         setShowSuggestions(true);
       } catch {
-        // Suggestions are optional; the main list reports errors.
+        // Suggestions are optional
       } finally {
         setSuggestionLoading(false);
       }
@@ -107,7 +107,7 @@ const FacultyList = () => {
   );
 
   return (
-    <div className="min-h-screen bg-gray-900">
+    <div className="min-h-screen bg-paper text-ink">
       <Seo
         title="VIT-AP Faculty Ranker - Find & Rate Best VIT AP Professors"
         description="Search VIT-AP professors, compare teaching, correction and attendance ratings from students, and add your own rating. Free faculty directory for VIT-AP University."
@@ -116,27 +116,28 @@ const FacultyList = () => {
 
       <Navbar />
 
-      <main className="mx-auto max-w-6xl px-4 pb-16 pt-10 sm:px-6">
-        <header className="mb-8 max-w-2xl">
-          <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            VIT-AP Faculty Ranker
+      <main className="mx-auto max-w-6xl px-5 pb-20 pt-10 sm:px-6">
+        {/* Page heading */}
+        <header className="mb-10">
+          <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl lg:text-[2.75rem]">
+            Find your professor
           </h1>
-          <p className="mt-3 text-base leading-relaxed text-gray-400">
-            Look up a professor and see how students rate their teaching, paper correction and
-            attendance policy before you pick a slot.
+          <p className="mt-3 max-w-xl text-base leading-relaxed text-muted">
+            Honest student ratings on teaching, paper correction, and attendance — so you know before you pick a slot.
           </p>
         </header>
 
-        <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-start" ref={searchContainerRef}>
+        {/* Search + Add */}
+        <div className="mb-10 flex flex-col gap-3 sm:flex-row sm:items-start" ref={searchContainerRef}>
           <div className="relative flex-1">
-            <div className="flex items-center rounded-md border border-gray-700 bg-gray-800 focus-within:border-blue-500">
-              <Search className="ml-3 h-4 w-4 shrink-0 text-gray-500" aria-hidden="true" />
+            <div className="flex items-center rounded-card border border-line bg-card shadow-card transition-shadow focus-within:border-ink focus-within:shadow-card-hover">
+              <Search className="ml-3.5 h-4 w-4 shrink-0 text-subtle" />
               <input
                 ref={searchInputRef}
                 type="text"
-                placeholder="Search faculty by name"
+                placeholder="Search by professor name"
                 aria-label="Search faculty by name"
-                className="w-full border-0 bg-transparent px-3 py-2.5 text-sm text-white placeholder-gray-500 focus:ring-0 focus-visible:ring-0 focus-visible:ring-offset-0"
+                className="w-full border-0 bg-transparent px-3 py-3 text-[15px] text-ink placeholder-subtle focus:ring-0 focus-visible:outline-none"
                 value={searchTerm}
                 onChange={handleSearchChange}
                 onKeyDown={handleKeyDown}
@@ -145,58 +146,63 @@ const FacultyList = () => {
               {searchTerm && (
                 <button
                   onClick={handleClearSearch}
-                  className="mr-1 rounded p-1.5 text-gray-400 hover:text-white"
+                  className="px-3 text-xs font-medium text-muted transition-colors hover:text-ink"
                   aria-label="Clear search"
                 >
-                  <X className="h-4 w-4" />
+                  Clear
                 </button>
               )}
               <button
                 onClick={handleSearch}
                 disabled={loading}
-                className="m-1 rounded bg-blue-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-blue-500 disabled:opacity-60"
+                className="mr-1.5 rounded-md bg-terra px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-terra-dark disabled:opacity-50"
               >
                 Search
               </button>
             </div>
 
+            {/* Suggestions dropdown */}
             {suggestionLoading && searchTerm.trim() && (
-              <div className="absolute left-0 top-full z-20 mt-1 w-full rounded-md border border-gray-700 bg-gray-800 px-3 py-2 text-sm text-gray-400 shadow-lg">
-                Searching...
+              <div className="absolute left-0 top-full z-20 mt-1 w-full rounded-card border border-line bg-card px-4 py-3 text-sm text-muted shadow-lg">
+                Searching…
               </div>
             )}
 
             {showSuggestions && !suggestionLoading && (
               <ul
-                className="absolute left-0 top-full z-20 mt-1 max-h-72 w-full overflow-auto rounded-md border border-gray-700 bg-gray-800 shadow-lg"
+                className="absolute left-0 top-full z-20 mt-1 max-h-80 w-full overflow-auto rounded-card border border-line bg-card shadow-lg"
                 role="listbox"
               >
                 {searchSuggestions.length ? (
                   searchSuggestions.map((f) => (
-                    <li key={f._id} role="option" aria-selected="false">
+                    <li key={f._id} role="option" aria-selected="false" className="border-b border-line/60 last:border-b-0">
                       <button
                         type="button"
-                        className="flex w-full items-center gap-3 px-3 py-2 text-left hover:bg-gray-700"
+                        className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-paper"
                         onClick={() => handleSuggestionClick(f.name)}
                       >
                         {f.image_url ? (
                           <img
                             src={f.image_url}
                             alt=""
-                            className="h-9 w-9 rounded-full object-cover object-top"
+                            className="h-10 w-10 rounded-full border border-line object-cover object-top"
                           />
                         ) : (
-                          <span className="h-9 w-9 rounded-full bg-gray-700" aria-hidden="true" />
+                          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-stone-100 text-subtle" aria-hidden="true">
+                            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+                            </svg>
+                          </span>
                         )}
                         <span>
-                          <span className="block text-sm font-medium text-white">{f.name}</span>
-                          <span className="block text-xs text-gray-400">{f.department || 'N/A'}</span>
+                          <span className="block text-sm font-semibold text-ink">{f.name}</span>
+                          <span className="block text-[13px] text-muted">{f.department || 'Department not listed'}</span>
                         </span>
                       </button>
                     </li>
                   ))
                 ) : (
-                  <li className="px-3 py-2 text-sm text-gray-400">No faculty found</li>
+                  <li className="px-4 py-3 text-sm text-muted">No faculty found</li>
                 )}
               </ul>
             )}
@@ -204,46 +210,61 @@ const FacultyList = () => {
 
           <Link
             to="/add-faculty"
-            className="rounded-md border border-gray-700 px-4 py-2.5 text-center text-sm font-medium text-gray-200 hover:bg-gray-800"
+            className="flex items-center justify-center gap-2 rounded-card border border-line bg-card px-5 py-3 text-sm font-semibold text-ink shadow-card transition-all hover:border-ink hover:shadow-card-hover"
           >
-            Add faculty
+            <Plus className="h-4 w-4" />
+            Add a professor
           </Link>
         </div>
 
+        {/* Grid */}
         {loading ? (
           <div
-            className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+            className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
             aria-busy="true"
             aria-label="Loading faculty"
           >
             {Array.from({ length: 8 }, (_, i) => (
-              <div key={i} className="h-80 animate-pulse rounded-lg border border-gray-800 bg-gray-800/40" />
+              <div key={i} className="animate-pulse rounded-card border border-line bg-card">
+                <div className="aspect-[4/5] bg-stone-100 rounded-t-card" />
+                <div className="p-4 space-y-3">
+                  <div className="h-4 w-3/4 rounded bg-stone-100" />
+                  <div className="h-3 w-1/2 rounded bg-stone-100" />
+                  <div className="h-px bg-line mt-2" />
+                  <div className="grid grid-cols-3 gap-2 pt-1">
+                    <div className="h-6 rounded bg-stone-100" />
+                    <div className="h-6 rounded bg-stone-100" />
+                    <div className="h-6 rounded bg-stone-100" />
+                  </div>
+                </div>
+              </div>
             ))}
           </div>
         ) : error ? (
-          <div className="rounded-lg border border-gray-800 bg-gray-800/40 p-8 text-center">
-            <p className="text-gray-300">{error}</p>
+          <div className="rounded-card border border-line bg-card p-10 text-center shadow-card">
+            <p className="text-muted">{error}</p>
             <button
               onClick={() => window.location.reload()}
-              className="mt-4 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-500"
+              className="mt-5 rounded-md bg-terra px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-terra-dark"
             >
               Retry
             </button>
           </div>
         ) : faculties.length === 0 ? (
-          <div className="rounded-lg border border-gray-800 bg-gray-800/40 p-8 text-center text-gray-400">
+          <div className="rounded-card border border-line bg-card p-10 text-center text-muted shadow-card">
             No faculty matched your search.
           </div>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {faculties.map((f) => (
               <FacultyCard key={f._id} faculty={f} />
             ))}
           </div>
         )}
 
+        {/* Pagination */}
         {totalPages > 1 && (
-          <nav className="mt-10 flex flex-wrap items-center justify-center gap-2" aria-label="Pagination">
+          <nav className="mt-12 flex flex-wrap items-center justify-center gap-1.5" aria-label="Pagination">
             <button disabled={currentPage === 1} onClick={() => setCurrentPage(1)} className={pageButton}>
               First
             </button>
@@ -260,10 +281,10 @@ const FacultyList = () => {
                 key={pageNum}
                 onClick={() => setCurrentPage(pageNum)}
                 aria-current={pageNum === currentPage ? 'page' : undefined}
-                className={`rounded-md border px-3 py-1.5 text-sm transition-colors ${
+                className={`rounded-md border px-3 py-1.5 text-sm font-medium transition-colors ${
                   pageNum === currentPage
-                    ? 'border-blue-600 bg-blue-600 text-white'
-                    : 'border-gray-700 text-gray-300 hover:bg-gray-800'
+                    ? 'border-ink bg-ink text-paper'
+                    : 'border-line bg-card text-ink hover:border-ink'
                 }`}
               >
                 {pageNum}

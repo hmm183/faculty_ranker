@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import { ChevronLeft } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Seo, { SITE_URL } from '../components/Seo';
 import { useAuth } from '../context/AuthContext';
+import { scoreClasses, formatScore } from '../utils/score';
 
 const CATEGORIES = [
   { key: 'teaching', label: 'Teaching' },
@@ -90,9 +92,9 @@ export default function FacultyProfile() {
         onClick={() => handleStarClick(cat, i)}
         aria-label={`Rate ${label.toLowerCase()} ${i} out of 5`}
         aria-pressed={ratings[cat] >= i}
-        className={`text-3xl leading-none transition-colors ${
-          ratings[cat] >= i ? 'text-amber-400' : 'text-gray-600'
-        } ${hasRated ? 'cursor-not-allowed' : 'hover:text-amber-300'}`}
+        className={`text-3xl leading-none transition-colors duration-150 ${
+          ratings[cat] >= i ? 'text-amber-500' : 'text-stone-300'
+        } ${hasRated ? 'cursor-not-allowed' : 'hover:text-amber-400'}`}
       >
         ★
       </button>
@@ -100,7 +102,7 @@ export default function FacultyProfile() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-900 text-white">
+      <div className="min-h-screen bg-paper text-ink">
         <Seo
           title="Faculty not found - VIT-AP Faculty Ranker"
           description="This faculty profile could not be loaded."
@@ -108,11 +110,11 @@ export default function FacultyProfile() {
           noindex
         />
         <Navbar />
-        <main className="mx-auto max-w-xl px-4 py-20 text-center">
-          <p className="text-gray-300">{error}</p>
+        <main className="mx-auto max-w-xl px-5 py-24 text-center">
+          <p className="text-muted">{error}</p>
           <button
             onClick={() => navigate('/facultyList')}
-            className="mt-6 rounded-md border border-gray-700 px-4 py-2 text-sm text-gray-200 hover:bg-gray-800"
+            className="mt-6 rounded-md border border-ink px-5 py-2.5 text-sm font-semibold transition-colors hover:bg-ink hover:text-paper"
           >
             Back to faculty list
           </button>
@@ -123,17 +125,14 @@ export default function FacultyProfile() {
 
   if (faculty === null || hasRated === null) {
     return (
-      <div className="min-h-screen bg-gray-900 text-white">
+      <div className="min-h-screen bg-paper text-ink">
         <Seo
           title="Faculty profile - VIT-AP Faculty Ranker"
           description="Ratings and student feedback for VIT-AP faculty."
           path={`/faculty/${facultyId}`}
         />
         <Navbar />
-        <main className="flex items-center justify-center gap-3 py-24 text-gray-400">
-          <span className="h-5 w-5 animate-spin rounded-full border-2 border-gray-600 border-t-blue-500" />
-          Loading profile...
-        </main>
+        <main className="py-28 text-center text-muted">Loading profile…</main>
       </div>
     );
   }
@@ -185,7 +184,7 @@ export default function FacultyProfile() {
     `attendance ${(attendance_rating || 0).toFixed(1)}/5.`;
 
   return (
-    <div className="min-h-screen bg-gray-900 text-white">
+    <div className="min-h-screen bg-paper text-ink">
       <Seo
         title={`${name} - VIT-AP Faculty Ratings & Reviews | Faculty Ranker`}
         description={description}
@@ -195,44 +194,55 @@ export default function FacultyProfile() {
 
       <Navbar />
 
-      <main className="mx-auto max-w-3xl px-4 pb-16 pt-8 sm:px-6">
-        <Link to="/facultyList" className="text-sm text-gray-400 hover:text-white">
-          ← All faculty
+      <main className="mx-auto max-w-3xl px-5 pb-20 pt-8 sm:px-6">
+        <Link
+          to="/facultyList"
+          className="inline-flex items-center gap-1 text-sm text-muted transition-colors hover:text-ink"
+        >
+          <ChevronLeft className="h-3.5 w-3.5" />
+          All faculty
         </Link>
 
-        <header className="mt-6 flex items-center gap-5">
+        {/* Profile header */}
+        <header className="mt-6 flex items-start gap-5 border-b border-line pb-7">
           {image_url ? (
             <img
               src={image_url}
               alt={name}
-              width="96"
-              height="96"
-              className="h-24 w-24 rounded-lg border border-gray-700 object-cover object-top"
+              width="112"
+              height="112"
+              className="h-28 w-28 shrink-0 rounded-card border border-line object-cover object-top shadow-card"
             />
           ) : (
-            <div className="flex h-24 w-24 items-center justify-center rounded-lg border border-gray-700 bg-gray-800 px-2 text-center text-xs text-gray-500">
-              Photo not available yet
+            <div className="flex h-28 w-28 shrink-0 items-center justify-center rounded-card border border-line bg-stone-50 text-subtle">
+              <svg className="h-10 w-10" fill="none" viewBox="0 0 24 24" strokeWidth="1" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+              </svg>
             </div>
           )}
           <div>
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{name}</h1>
-            {department && <p className="mt-1 text-gray-400">{department}</p>}
+            <h1 className="font-display text-3xl font-bold tracking-tight">{name}</h1>
+            <p className="mt-1.5 text-lg text-muted">{department || 'Department not listed'}</p>
           </div>
         </header>
 
-        <section className="mt-8" aria-labelledby="ratings-heading">
-          <h2 id="ratings-heading" className="mb-3 text-sm font-semibold uppercase tracking-wider text-gray-400">
-            Student ratings
+        {/* Ratings summary */}
+        <section className="mt-9" aria-labelledby="ratings-heading">
+          <h2 id="ratings-heading" className="font-display text-xl font-bold">
+            What students say
           </h2>
-          <dl className="grid gap-3 sm:grid-cols-3">
+          <dl className="mt-5 grid grid-cols-3 gap-3">
             {summary.map(({ label, value, count }) => (
-              <div key={label} className="rounded-lg border border-gray-800 bg-gray-800/50 p-4">
-                <dt className="text-sm text-gray-400">{label}</dt>
-                <dd className="mt-1 text-2xl font-semibold tabular-nums">
-                  {(value || 0).toFixed(2)}
-                  <span className="text-base font-normal text-gray-500"> / 5</span>
+              <div key={label} className="rounded-card border border-line bg-card p-5 shadow-card text-center">
+                <dt className="text-xs font-semibold uppercase tracking-wider text-muted">{label}</dt>
+                <dd
+                  className={`mt-3 inline-block min-w-[3.5rem] rounded-md px-2.5 py-1.5 text-2xl font-bold tabular-nums ${scoreClasses(
+                    value
+                  )}`}
+                >
+                  {formatScore(value)}
                 </dd>
-                <dd className="mt-0.5 text-xs text-gray-500">
+                <dd className="mt-2 text-xs text-muted">
                   {count} {count === 1 ? 'rating' : 'ratings'}
                 </dd>
               </div>
@@ -240,22 +250,23 @@ export default function FacultyProfile() {
           </dl>
         </section>
 
-        <section className="mt-8 rounded-lg border border-gray-800 bg-gray-800/50 p-5" aria-labelledby="rate-heading">
-          <h2 id="rate-heading" className="text-lg font-semibold">
+        {/* Rate form */}
+        <section className="mt-10 rounded-card border border-line bg-card p-6 shadow-card" aria-labelledby="rate-heading">
+          <h2 id="rate-heading" className="font-display text-xl font-bold">
             {hasRated ? 'You have rated this professor' : 'Rate this professor'}
           </h2>
           {!isAuthenticated && (
-            <p className="mt-1 text-sm text-gray-400">
-              <Link to="/login" className="text-blue-400 hover:text-blue-300">Log in</Link> with your
-              VIT-AP email to submit a rating.
+            <p className="mt-2 text-muted">
+              <Link to="/login" className="font-semibold text-terra underline underline-offset-2">Log in</Link>{' '}
+              with your VIT-AP email to submit a rating.
             </p>
           )}
 
-          <div className="mt-5 space-y-4">
+          <div className="mt-6 space-y-4">
             {CATEGORIES.map(({ key, label }) => (
-              <div key={key} className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                <span className="w-24 text-gray-200">{label}</span>
-                <div className="flex gap-1">{renderStars(key, label)}</div>
+              <div key={key} className="flex flex-wrap items-center gap-x-5">
+                <span className="w-28 text-sm font-semibold text-ink">{label}</span>
+                <div className="flex gap-0.5">{renderStars(key, label)}</div>
               </div>
             ))}
           </div>
@@ -263,10 +274,10 @@ export default function FacultyProfile() {
           <button
             onClick={handleSubmit}
             disabled={hasRated}
-            className={`mt-6 w-full rounded-md py-2.5 text-sm font-semibold transition-colors ${
+            className={`mt-7 w-full rounded-md py-3 text-sm font-semibold transition-colors ${
               hasRated
-                ? 'cursor-not-allowed bg-gray-700 text-gray-400'
-                : 'bg-blue-600 text-white hover:bg-blue-500'
+                ? 'cursor-not-allowed bg-stone-100 text-stone-400'
+                : 'bg-terra text-white hover:bg-terra-dark'
             }`}
           >
             {hasRated ? 'Already rated' : 'Submit rating'}

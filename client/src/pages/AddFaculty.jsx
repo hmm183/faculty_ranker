@@ -10,7 +10,6 @@ const clamp = (value) => {
   return Math.min(Math.max(num, 0), 5).toString()
 }
 
-// ——— Direct upload helper ———
 async function uploadToCloudinary(file) {
   const url = `https://api.cloudinary.com/v1_1/${process.env.REACT_APP_CLOUDINARY_CLOUD_NAME}/upload`
   const formData = new FormData()
@@ -62,7 +61,6 @@ export default function AddFaculty() {
       let imageUrl = ''
       let imagePublicId = ''
 
-      // 1️⃣ Direct Cloudinary upload
       if (formData.image instanceof File) {
         setIsUploading(true)
         const uploadResult = await uploadToCloudinary(formData.image)
@@ -71,7 +69,6 @@ export default function AddFaculty() {
         setIsUploading(false)
       }
 
-      // 2️⃣ Send faculty data to your API
       await axios.post(
         `${process.env.REACT_APP_API_URL}/api/faculty`,
         {
@@ -109,18 +106,23 @@ export default function AddFaculty() {
 
   const isDisabled = isUploading || isSubmitting
 
+  const inputClass =
+    'w-full rounded-md border border-line bg-card px-4 py-3 text-sm text-ink placeholder-subtle shadow-card transition-colors focus:border-ink focus:ring-0 focus-visible:outline-none disabled:opacity-50'
+
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-900 to-gray-800 py-12 px-4">
-      <div className="max-w-md mx-auto bg-gray-800 rounded-xl shadow-md p-8">
-        <h2 className="text-2xl font-bold text-white mb-6">Add New Faculty</h2>
-        <form onSubmit={handleSubmit} className="space-y-4">
+    <div className="min-h-screen bg-paper px-5 py-14">
+      <div className="mx-auto max-w-md rounded-card border border-line bg-card p-8 shadow-card">
+        <h2 className="font-display text-2xl font-bold text-ink">Add new faculty</h2>
+        <p className="mt-1 text-sm text-muted">Fill in the details below. An admin will verify the entry.</p>
+
+        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <input
             name="name"
             value={formData.name}
             onChange={handleChange}
             disabled={isDisabled}
-            placeholder="Faculty Name"
-            className="w-full px-3 py-2 rounded bg-gray-700 text-white"
+            placeholder="Faculty name"
+            className={inputClass}
             required
           />
           <input
@@ -130,8 +132,8 @@ export default function AddFaculty() {
             value={formData.rating}
             onChange={handleChange}
             disabled={isDisabled}
-            placeholder="Teaching Rating (0-5)"
-            className="w-full px-3 py-2 rounded bg-gray-700 text-white"
+            placeholder="Teaching rating (0–5)"
+            className={inputClass}
             required
           />
           <input
@@ -141,8 +143,8 @@ export default function AddFaculty() {
             value={formData.correction_rating}
             onChange={handleChange}
             disabled={isDisabled}
-            placeholder="Correction Rating (0-5)"
-            className="w-full px-3 py-2 rounded bg-gray-700 text-white"
+            placeholder="Correction rating (0–5)"
+            className={inputClass}
             required
           />
           <input
@@ -152,31 +154,36 @@ export default function AddFaculty() {
             value={formData.attendance_rating}
             onChange={handleChange}
             disabled={isDisabled}
-            placeholder="Attendance Rating (0-5)"
-            className="w-full px-3 py-2 rounded bg-gray-700 text-white"
+            placeholder="Attendance rating (0–5)"
+            className={inputClass}
             required
           />
-          <input
-            name="image"
-            type="file"
-            accept="image/*"
-            onChange={handleChange}
-            disabled={isDisabled}
-            className="w-full px-3 py-2 rounded bg-gray-700 text-white"
-          />
-          {error && <p className="text-red-400 text-sm">{error}</p>}
+          <div>
+            <label className="block text-sm font-medium text-muted mb-1.5">Photo (optional)</label>
+            <input
+              name="image"
+              type="file"
+              accept="image/*"
+              onChange={handleChange}
+              disabled={isDisabled}
+              className="w-full text-sm text-muted file:mr-3 file:rounded-md file:border file:border-line file:bg-paper file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-ink file:transition-colors hover:file:bg-line/50"
+            />
+          </div>
+
+          {error && <p className="text-sm text-score-low">{error}</p>}
+
           <button
             type="submit"
             disabled={isDisabled}
-            className={`w-full py-2 px-4 rounded text-white ${
-              isDisabled ? 'bg-gray-500' : 'bg-purple-600 hover:bg-purple-700'
+            className={`w-full rounded-md py-3 text-sm font-semibold text-white transition-colors ${
+              isDisabled ? 'bg-subtle cursor-not-allowed' : 'bg-terra hover:bg-terra-dark'
             }`}
           >
             {isUploading
-              ? 'Uploading Image...'
+              ? 'Uploading image…'
               : isSubmitting
-              ? 'Submitting...'
-              : 'Add Faculty'}
+              ? 'Submitting…'
+              : 'Add faculty'}
           </button>
         </form>
       </div>
