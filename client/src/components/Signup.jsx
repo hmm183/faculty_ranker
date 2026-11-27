@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import '../styles/Signup.css';
+import Seo from './Seo';
+import '../styles/Login.css';
 
 const API_URL = process.env.REACT_APP_API_URL;
 
@@ -45,10 +46,12 @@ function Signup() {
 
   return (
     <div className="auth-container">
-      <title>Sign Up - VIT-AP Faculty Ranker</title>
-      <meta name="description" content="Create a new VIT-AP Faculty Ranker account to start search rating and writing reviews for your VIT AP professors." />
-      <meta name="keywords" content="VIT AP Faculty Ranker Signup, Register Faculty Ranker" />
-      <link rel="canonical" href="https://vitap-faculty-ranker.vercel.app/signup" />
+      <Seo
+        title="Sign up - VIT-AP Faculty Ranker"
+        description="Create a VIT-AP Faculty Ranker account with your VIT-AP student email."
+        path="/signup"
+        noindex
+      />
 
       <form onSubmit={handleSignup} className="auth-form">
         <h2>Sign Up</h2>

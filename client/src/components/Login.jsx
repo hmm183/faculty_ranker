@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import Seo from './Seo'
 import '../styles/Login.css'
 
 const API_URL = "https://faculty-ranker-iu1g.vercel.app";
@@ -82,10 +83,12 @@ export default function Login() {
 
   return (
     <div className="auth-container">
-      <title>Login - VIT-AP Faculty Ranker</title>
-      <meta name="description" content="Log in to your VIT-AP Faculty Ranker account to submit ratings, write reviews, and share feedback for VIT-AP professors." />
-      <meta name="keywords" content="VIT AP Faculty Ranker Login, Faculty Ranker Signin" />
-      <link rel="canonical" href="https://vitap-faculty-ranker.vercel.app/login" />
+      <Seo
+        title="Log in - VIT-AP Faculty Ranker"
+        description="Log in to VIT-AP Faculty Ranker to rate your professors and add faculty."
+        path="/login"
+        noindex
+      />
 
       <form onSubmit={handleSubmit} className="auth-form">
         <h2>Login</h2>
