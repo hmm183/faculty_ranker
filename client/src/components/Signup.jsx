@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Seo from './Seo';
 import '../styles/Login.css';
 
@@ -45,28 +45,34 @@ function Signup() {
   };
 
   return (
-    <div className="auth-page"><div className="auth-container">
-      <Seo
-        title="Sign up - VIT-AP Faculty Ranker"
-        description="Create a VIT-AP Faculty Ranker account with your VIT-AP student email."
-        path="/signup"
-        noindex
-      />
+    <div className="auth-page">
+      <Link to="/facultyList" className="auth-back-link">
+        ← Back to Faculty Ranker
+      </Link>
+      <div className="auth-container">
+        <Seo
+          title="Sign up - VIT-AP Faculty Ranker"
+          description="Create a VIT-AP Faculty Ranker account with your VIT-AP student email."
+          path="/signup"
+          noindex
+        />
 
-      <form onSubmit={handleSignup} className="auth-form">
-        <h2>Sign Up</h2>
-        <input type="text" name="name" placeholder="Name" value={signupData.name} onChange={handleSignupChange} required />
-        <input type="email" name="email" placeholder="Email" value={signupData.email} onChange={handleSignupChange} required />
-        <input type="text" name="phno" placeholder="Phone Number" value={signupData.phno} onChange={handleSignupChange} required />
-        <input type="password" name="password" placeholder="Password" value={signupData.password} onChange={handleSignupChange} required />
-        <button type="submit" disabled={otpLoading}>{otpLoading ? 'Sending OTP...' : 'Request OTP'}</button>
-        <a href={`${API_URL}/api/auth/google`} className="google-login-btn">
-          <img src="https://i.postimg.cc/3NGKBY4V/google-icon.png" alt="Google" />
-          Sign up with Google
-        </a>
-        <p>Already have an account? <a href="/login">Login</a></p>
-      </form>
-    </div></div>
+        <form onSubmit={handleSignup} className="auth-form">
+          <h2>Sign up</h2>
+          <p className="auth-subtitle">Requires a valid @vitapstudent.ac.in email.</p>
+          <input type="text" name="name" placeholder="Full name" value={signupData.name} onChange={handleSignupChange} required />
+          <input type="email" name="email" placeholder="VIT-AP email" value={signupData.email} onChange={handleSignupChange} required />
+          <input type="text" name="phno" placeholder="Phone number" value={signupData.phno} onChange={handleSignupChange} required />
+          <input type="password" name="password" placeholder="Password" value={signupData.password} onChange={handleSignupChange} required />
+          <button type="submit" disabled={otpLoading}>{otpLoading ? 'Sending OTP…' : 'Request OTP'}</button>
+          <a href={`${API_URL}/api/auth/google`} className="google-login-btn">
+            <img src="https://i.postimg.cc/3NGKBY4V/google-icon.png" alt="Google" />
+            Sign up with Google
+          </a>
+          <p>Already have an account? <Link to="/login">Log in</Link></p>
+        </form>
+      </div>
+    </div>
   );
 }
 

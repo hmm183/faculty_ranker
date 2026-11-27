@@ -1,17 +1,33 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import { ChevronLeft } from 'lucide-react';
+import { ChevronLeft, CheckCircle2 } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Seo, { SITE_URL } from '../components/Seo';
 import { useAuth } from '../context/AuthContext';
-import { scoreClasses, formatScore } from '../utils/score';
+import {
+  clampRating,
+  scoreClasses,
+  scoreBarClass,
+  formatScore,
+  computeOverallScore,
+  getTotalRatingsCount,
+  getInitials,
+} from '../utils/score';
 
 const CATEGORIES = [
-  { key: 'teaching', label: 'Teaching' },
-  { key: 'correction', label: 'Correction' },
-  { key: 'attendance', label: 'Attendance' },
+  { key: 'teaching', label: 'Teaching', hint: 'Clarity, pacing, and classroom engagement' },
+  { key: 'correction', label: 'Correction', hint: 'Fairness & leniency in CAT/FAT grading' },
+  { key: 'attendance', label: 'Attendance', hint: 'Flexibility with attendance & leaves' },
 ];
+
+const SCORE_WORDS = {
+  1: 'Poor',
+  2: 'Below average',
+  3: 'Average',
+  4: 'Good',
+  5: 'Excellent',
+};
 
 export default function FacultyProfile() {
   const { id: facultyId } = useParams();
@@ -22,13 +38,23 @@ export default function FacultyProfile() {
     (process.env.REACT_APP_API_URL ? `${process.env.REACT_APP_API_URL}/api/faculty` : null) ||
     (process.env.REACT_APP_API_BASE ? `${process.env.REACT_APP_API_BASE}/faculty` : null) ||
     '/api/faculty';
+
   const [faculty, setFaculty] = useState(null);
   const [hasRated, setHasRated] = useState(null);
+  const [imageError, setImageError] = useState(false);
   const [ratings, setRatings] = useState({
     teaching: 0,
     correction: 0,
     attendance: 0,
   });
+  const [hovered, setHovered] = useState({
+    teaching: 0,
+    correction: 0,
+    attendance: 0,
+  });
+  const [submitting, setSubmitting] = useState(false);
+  const [submitMessage, setSubmitMessage] = useState('');
+  const [validationError, setValidationError] = useState('');
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -41,6 +67,7 @@ export default function FacultyProfile() {
       try {
         const { data: fac } = await axios.get(`${API_URL}/${facultyId}`);
         setFaculty(fac);
+        setImageError(false);
 
         if (!isAuthenticated) {
           setHasRated(false);
@@ -62,43 +89,58 @@ export default function FacultyProfile() {
 
   const handleStarClick = (cat, val) => {
     if (!isAuthenticated) return navigate('/login');
-    if (hasRated) return;
+    if (hasRated || submitting) return;
+    setValidationError('');
     setRatings((prev) => ({ ...prev, [cat]: val }));
   };
 
   const handleSubmit = async () => {
     if (!isAuthenticated) return navigate('/login');
-    if (hasRated) return;
+    if (hasRated || submitting) return;
 
+    if (!ratings.teaching || !ratings.correction || !ratings.attendance) {
+      setValidationError('Please select a rating (1–5 stars) for all three categories.');
+      return;
+    }
+
+    setSubmitting(true);
+    setValidationError('');
     try {
       const token = localStorage.getItem('token');
       await axios.post(`${API_URL}/rate/${facultyId}`, ratings, {
         headers: { Authorization: `Bearer ${token}` },
       });
       setHasRated(true);
+      setSubmitMessage('Your rating has been recorded. Thank you for helping fellow students.');
       const { data: fac } = await axios.get(`${API_URL}/${facultyId}`);
       setFaculty(fac);
     } catch (err) {
       console.error(err);
-      setError(err.response?.data?.error || 'Failed to submit rating');
+      setValidationError(err.response?.data?.error || 'Failed to submit rating');
+    } finally {
+      setSubmitting(false);
     }
   };
 
-  const renderStars = (cat, label) =>
-    [1, 2, 3, 4, 5].map((i) => (
+  const renderStars = (cat, label) => {
+    const activeLevel = hovered[cat] || ratings[cat];
+    return [1, 2, 3, 4, 5].map((i) => (
       <button
         key={i}
         type="button"
         onClick={() => handleStarClick(cat, i)}
+        onMouseEnter={() => !hasRated && setHovered((prev) => ({ ...prev, [cat]: i }))}
+        onMouseLeave={() => setHovered((prev) => ({ ...prev, [cat]: 0 }))}
         aria-label={`Rate ${label.toLowerCase()} ${i} out of 5`}
         aria-pressed={ratings[cat] >= i}
-        className={`text-3xl leading-none transition-colors duration-150 ${
-          ratings[cat] >= i ? 'text-amber-500' : 'text-stone-300'
-        } ${hasRated ? 'cursor-not-allowed' : 'hover:text-amber-400'}`}
+        className={`text-3xl leading-none transition-colors duration-100 ${
+          activeLevel >= i ? 'text-[#D97706]' : 'text-[#D4CEC2]'
+        } ${hasRated ? 'cursor-not-allowed opacity-60' : 'cursor-pointer hover:scale-105'}`}
       >
         ★
       </button>
     ));
+  };
 
   if (error) {
     return (
@@ -111,13 +153,15 @@ export default function FacultyProfile() {
         />
         <Navbar />
         <main className="mx-auto max-w-xl px-5 py-24 text-center">
-          <p className="text-muted">{error}</p>
-          <button
-            onClick={() => navigate('/facultyList')}
-            className="mt-6 rounded-md border border-ink px-5 py-2.5 text-sm font-semibold transition-colors hover:bg-ink hover:text-paper"
-          >
-            Back to faculty list
-          </button>
+          <div className="rounded-card border border-line bg-card p-10 shadow-card">
+            <p className="font-medium text-ink">{error}</p>
+            <button
+              onClick={() => navigate('/facultyList')}
+              className="mt-6 rounded-md bg-obsidian px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-terra"
+            >
+              Back to faculty list
+            </button>
+          </div>
         </main>
       </div>
     );
@@ -132,7 +176,17 @@ export default function FacultyProfile() {
           path={`/faculty/${facultyId}`}
         />
         <Navbar />
-        <main className="py-28 text-center text-muted">Loading profile…</main>
+        <main className="mx-auto max-w-3xl px-5 py-14 sm:px-6">
+          <div className="animate-pulse rounded-card border border-line bg-card p-8 shadow-card">
+            <div className="flex gap-6">
+              <div className="h-36 w-28 rounded-lg bg-[#E6E1D6]" />
+              <div className="flex-1 space-y-3 pt-2">
+                <div className="h-4 w-32 rounded bg-[#E6E1D6]" />
+                <div className="h-7 w-64 rounded bg-[#E6E1D6]" />
+              </div>
+            </div>
+          </div>
+        </main>
       </div>
     );
   }
@@ -148,6 +202,10 @@ export default function FacultyProfile() {
     department,
     image_url,
   } = faculty;
+
+  const overall = computeOverallScore(faculty);
+  const totalReviews = getTotalRatingsCount(faculty);
+  const initials = getInitials(name);
 
   const summary = [
     { label: 'Teaching', value: teaching_rating, count: num_teaching_ratings },
@@ -197,90 +255,152 @@ export default function FacultyProfile() {
       <main className="mx-auto max-w-3xl px-5 pb-20 pt-8 sm:px-6">
         <Link
           to="/facultyList"
-          className="inline-flex items-center gap-1 text-sm text-muted transition-colors hover:text-ink"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted transition-colors hover:text-ink"
         >
-          <ChevronLeft className="h-3.5 w-3.5" />
+          <ChevronLeft className="h-4 w-4" />
           All faculty
         </Link>
 
-        {/* Profile header */}
-        <header className="mt-6 flex items-start gap-5 border-b border-line pb-7">
-          {image_url ? (
-            <img
-              src={image_url}
-              alt={name}
-              width="112"
-              height="112"
-              className="h-28 w-28 shrink-0 rounded-card border border-line object-cover object-top shadow-card"
-            />
-          ) : (
-            <div className="flex h-28 w-28 shrink-0 items-center justify-center rounded-card border border-line bg-stone-50 text-subtle">
-              <svg className="h-10 w-10" fill="none" viewBox="0 0 24 24" strokeWidth="1" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
-              </svg>
+        {/* Profile Identity Card */}
+        <header className="mt-5 rounded-card border border-line bg-card p-6 shadow-card sm:p-7">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+            <div className="h-36 w-28 shrink-0 overflow-hidden rounded-lg bg-[#E6E1D6] ring-1 ring-inset ring-black/15 sm:h-40 sm:w-32">
+              {image_url && !imageError ? (
+                <img
+                  src={image_url}
+                  alt={name}
+                  onError={() => setImageError(true)}
+                  className="h-full w-full object-cover object-top"
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center font-display text-2xl font-bold text-muted">
+                  {initials}
+                </div>
+              )}
             </div>
-          )}
-          <div>
-            <h1 className="font-display text-3xl font-bold tracking-tight">{name}</h1>
-            <p className="mt-1.5 text-lg text-muted">{department || 'Department not listed'}</p>
+
+            <div className="flex-1 min-w-0">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-terra">
+                  {department || 'VIT-AP Faculty'}
+                </p>
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-bold tabular-nums ${scoreClasses(
+                    overall
+                  )}`}
+                >
+                  Overall {formatScore(overall)} / 5
+                </span>
+              </div>
+
+              <h1 className="mt-2 font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+                {name}
+              </h1>
+
+              <p className="mt-2 text-sm text-muted">
+                Based on <strong className="font-semibold text-ink">{totalReviews}</strong>{' '}
+                student {totalReviews === 1 ? 'rating' : 'ratings'}
+              </p>
+            </div>
           </div>
         </header>
 
-        {/* Ratings summary */}
-        <section className="mt-9" aria-labelledby="ratings-heading">
-          <h2 id="ratings-heading" className="font-display text-xl font-bold">
+        {/* Breakdown Cards */}
+        <section className="mt-8" aria-labelledby="ratings-heading">
+          <h2 id="ratings-heading" className="font-display text-xl font-bold text-ink">
             What students say
           </h2>
-          <dl className="mt-5 grid grid-cols-3 gap-3">
-            {summary.map(({ label, value, count }) => (
-              <div key={label} className="rounded-card border border-line bg-card p-5 shadow-card text-center">
-                <dt className="text-xs font-semibold uppercase tracking-wider text-muted">{label}</dt>
-                <dd
-                  className={`mt-3 inline-block min-w-[3.5rem] rounded-md px-2.5 py-1.5 text-2xl font-bold tabular-nums ${scoreClasses(
-                    value
-                  )}`}
-                >
-                  {formatScore(value)}
-                </dd>
-                <dd className="mt-2 text-xs text-muted">
-                  {count} {count === 1 ? 'rating' : 'ratings'}
-                </dd>
-              </div>
-            ))}
+          <dl className="mt-4 grid gap-4 sm:grid-cols-3">
+            {summary.map(({ label, value, count }) => {
+              const clamped = clampRating(value);
+              const pct = (clamped / 5) * 100;
+              return (
+                <div key={label} className="rounded-card border border-line bg-card p-5 shadow-card">
+                  <div className="flex items-center justify-between">
+                    <dt className="text-xs font-bold uppercase tracking-wider text-muted">{label}</dt>
+                    <dd
+                      className={`rounded-md px-2 py-0.5 text-lg font-bold tabular-nums ${scoreClasses(
+                        value
+                      )}`}
+                    >
+                      {formatScore(value)}
+                    </dd>
+                  </div>
+                  <div className="mt-3.5 h-2 w-full overflow-hidden rounded-full bg-[#E8E3D9]">
+                    <div
+                      className={`h-full rounded-full ${scoreBarClass(value)}`}
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                  <dd className="mt-2.5 text-xs font-medium text-subtle">
+                    {count} {count === 1 ? 'rating' : 'ratings'}
+                  </dd>
+                </div>
+              );
+            })}
           </dl>
         </section>
 
-        {/* Rate form */}
-        <section className="mt-10 rounded-card border border-line bg-card p-6 shadow-card" aria-labelledby="rate-heading">
-          <h2 id="rate-heading" className="font-display text-xl font-bold">
+        {/* Rate Form */}
+        <section className="mt-8 rounded-card border border-line bg-card p-6 shadow-card sm:p-7" aria-labelledby="rate-heading">
+          <h2 id="rate-heading" className="font-display text-xl font-bold text-ink">
             {hasRated ? 'You have rated this professor' : 'Rate this professor'}
           </h2>
+
           {!isAuthenticated && (
-            <p className="mt-2 text-muted">
-              <Link to="/login" className="font-semibold text-terra underline underline-offset-2">Log in</Link>{' '}
+            <p className="mt-2 text-sm text-muted">
+              <Link to="/login" className="font-semibold text-terra underline underline-offset-2 hover:text-terra-dark">
+                Log in
+              </Link>{' '}
               with your VIT-AP email to submit a rating.
             </p>
           )}
 
-          <div className="mt-6 space-y-4">
-            {CATEGORIES.map(({ key, label }) => (
-              <div key={key} className="flex flex-wrap items-center gap-x-5">
-                <span className="w-28 text-sm font-semibold text-ink">{label}</span>
-                <div className="flex gap-0.5">{renderStars(key, label)}</div>
-              </div>
-            ))}
+          {submitMessage && (
+            <div className="mt-4 flex items-center gap-2 rounded-lg border border-score-good-ring bg-score-good-bg px-4 py-3 text-sm font-medium text-score-good">
+              <CheckCircle2 className="h-4 w-4 shrink-0" />
+              <span>{submitMessage}</span>
+            </div>
+          )}
+
+          <div className="mt-6 divide-y divide-line-subtle border-y border-line-subtle">
+            {CATEGORIES.map(({ key, label, hint }) => {
+              const displayScore = hovered[key] || ratings[key];
+              return (
+                <div key={key} className="flex flex-col justify-between gap-2 py-4 sm:flex-row sm:items-center">
+                  <div>
+                    <span className="block text-sm font-bold text-ink">{label}</span>
+                    <span className="block text-xs text-subtle">{hint}</span>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <div className="flex gap-1">{renderStars(key, label)}</div>
+                    <span className="w-24 text-right text-xs font-semibold text-muted">
+                      {displayScore ? `${displayScore}/5 · ${SCORE_WORDS[displayScore]}` : 'Select stars'}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
           </div>
+
+          {validationError && (
+            <p className="mt-4 text-sm font-medium text-score-low" role="alert">
+              {validationError}
+            </p>
+          )}
 
           <button
             onClick={handleSubmit}
-            disabled={hasRated}
-            className={`mt-7 w-full rounded-md py-3 text-sm font-semibold transition-colors ${
+            disabled={hasRated || submitting}
+            className={`mt-6 w-full rounded-lg py-3 text-sm font-semibold transition-colors ${
               hasRated
-                ? 'cursor-not-allowed bg-stone-100 text-stone-400'
+                ? 'cursor-not-allowed border border-line bg-card-alt text-subtle'
+                : submitting
+                ? 'cursor-wait bg-terra-dark text-white opacity-80'
                 : 'bg-terra text-white hover:bg-terra-dark'
             }`}
           >
-            {hasRated ? 'Already rated' : 'Submit rating'}
+            {hasRated ? 'Already rated' : submitting ? 'Submitting rating…' : 'Submit rating'}
           </button>
         </section>
       </main>

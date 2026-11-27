@@ -1,7 +1,8 @@
 // src/pages/AboutUs.jsx
-import React from 'react';
+import React, { useState } from 'react';
 import Navbar from '../components/Navbar';
 import Seo, { SITE_URL } from '../components/Seo';
+import { getInitials } from '../utils/score';
 
 const teamMembers = [
   {
@@ -51,6 +52,30 @@ const teamMembers = [
   },
 ];
 
+function MemberPortrait({ member }) {
+  const [failed, setFailed] = useState(false);
+
+  return (
+    <div className="h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-[#E6E1D6] ring-1 ring-inset ring-black/15">
+      {member.image && !failed ? (
+        <img
+          src={member.image}
+          alt={`Portrait of ${member.name}`}
+          width="80"
+          height="80"
+          loading="lazy"
+          onError={() => setFailed(true)}
+          className="h-full w-full object-cover object-top"
+        />
+      ) : (
+        <div className="flex h-full w-full items-center justify-center font-display text-lg font-bold text-muted">
+          {getInitials(member.name)}
+        </div>
+      )}
+    </div>
+  );
+}
+
 const AboutUs = () => {
   const breadcrumbs = {
     '@context': 'https://schema.org',
@@ -73,40 +98,56 @@ const AboutUs = () => {
       <Navbar />
 
       <main className="mx-auto max-w-4xl px-5 pb-20 pt-10 sm:px-6">
-        <header className="mb-12">
-          <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
+        <header className="mb-10 border-b border-line pb-8">
+          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-terra">
+            Built by VIT-AP Students
+          </p>
+          <h1 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl">
             About Faculty Ranker
           </h1>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted">
+          <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted">
             Faculty Ranker lets VIT-AP students search for professors and read ratings for
-            teaching, paper correction and attendance. Students rate the professors they have
-            studied under, and admins verify new faculty entries before they appear in the list.
+            teaching, paper correction, and attendance. Verified VIT-AP students rate professors
+            they have studied under, and admins verify new faculty entries before they go live.
           </p>
+
+          <div className="mt-6 grid gap-3 sm:grid-cols-3">
+            <div className="rounded-lg border border-line bg-card p-4 shadow-sm">
+              <p className="text-xs font-bold uppercase tracking-wider text-terra">Teaching</p>
+              <p className="mt-1 text-sm text-muted">Concept clarity, pace, and helpfulness in class.</p>
+            </div>
+            <div className="rounded-lg border border-line bg-card p-4 shadow-sm">
+              <p className="text-xs font-bold uppercase tracking-wider text-terra">Correction</p>
+              <p className="mt-1 text-sm text-muted">How fair and transparent CAT/FAT grading feels.</p>
+            </div>
+            <div className="rounded-lg border border-line bg-card p-4 shadow-sm">
+              <p className="text-xs font-bold uppercase tracking-wider text-terra">Attendance</p>
+              <p className="mt-1 text-sm text-muted">Strictness on attendance &amp; leave accommodations.</p>
+            </div>
+          </div>
         </header>
 
         <section aria-labelledby="team-heading">
-          <h2 id="team-heading" className="mb-6 font-display text-2xl font-bold">
+          <h2 id="team-heading" className="mb-5 font-display text-2xl font-bold">
             The team
           </h2>
 
-          <ul className="space-y-0 divide-y divide-line border-y border-line">
+          <ul className="space-y-4">
             {teamMembers.map((member) => (
-              <li key={member.id} className="flex gap-5 py-7">
-                <img
-                  src={member.image}
-                  alt={`Portrait of ${member.name}`}
-                  width="80"
-                  height="80"
-                  loading="lazy"
-                  className="h-20 w-20 shrink-0 rounded-full border border-line object-cover object-top"
-                />
+              <li
+                key={member.id}
+                className="flex flex-col gap-5 rounded-card border border-line bg-card p-6 shadow-card sm:flex-row sm:items-start"
+              >
+                <MemberPortrait member={member} />
                 <div>
-                  <h3 className="font-display text-xl font-semibold">{member.name}</h3>
-                  <p className="text-sm font-semibold text-terra">
+                  <h3 className="font-display text-xl font-bold text-ink">{member.name}</h3>
+                  <p className="mt-0.5 text-sm font-semibold text-terra">
                     {member.role}
-                    <span className="font-normal text-muted"> · {member.specialty}</span>
+                    <span className="font-normal text-subtle"> · {member.specialty}</span>
                   </p>
-                  <p className="mt-2.5 max-w-2xl leading-relaxed text-muted">{member.contribution}</p>
+                  <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-muted">
+                    {member.contribution}
+                  </p>
                 </div>
               </li>
             ))}

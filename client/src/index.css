@@ -18,19 +18,18 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Override for admin screens that still want dark */
   body.admin-mode {
     @apply bg-gray-900 text-gray-100;
   }
 
   :focus-visible {
-    outline: 2px solid #C2512A;
+    outline: 2px solid #C8431F;
     outline-offset: 2px;
   }
 
   ::selection {
-    background: #F5E6DF;
-    color: #1A1A1A;
+    background: #FBEAE5;
+    color: #151412;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -40,18 +39,5 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
-  }
-}
-
-@layer components {
-  /* Smooth image loading fade-in */
-  .img-fade {
-    @apply transition-opacity duration-300;
-  }
-  .img-fade[data-loaded="false"] {
-    @apply opacity-0;
-  }
-  .img-fade[data-loaded="true"] {
-    @apply opacity-100;
   }
 }

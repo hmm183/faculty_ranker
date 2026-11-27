@@ -203,7 +203,7 @@ const AdminUserManagement = () => {
         style={{
           marginBottom: '20px',
           padding: '10px 20px',
-          backgroundColor: '#007bff',
+          backgroundColor: '#C8431F',
           color: 'white',
           border: 'none',
           borderRadius: '6px',

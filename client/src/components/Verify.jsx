@@ -69,23 +69,25 @@ export default function Verify() {
   };
 
   return (
-    <div className="vauth-card">
-      <h2>Verify OTP</h2>
-      <p>
-        Please enter the OTP sent to <strong>{email}</strong>
-      </p>
-      <form onSubmit={handleSubmit} className="verify-form">
-        <input
-          type="text"
-          placeholder="Enter OTP"
-          value={otp}
-          onChange={e => setOTP(e.target.value)}
-          required
-        />
-        <button type="submit" className="btn solid" disabled={loading}>
-          {loading ? 'Verifying…' : 'Verify OTP'}
-        </button>
-      </form>
+    <div className="vauth-page">
+      <div className="vauth-card">
+        <h2>Verify OTP</h2>
+        <p>
+          Please enter the OTP sent to <strong>{email}</strong>
+        </p>
+        <form onSubmit={handleSubmit} className="verify-form">
+          <input
+            type="text"
+            placeholder="Enter OTP"
+            value={otp}
+            onChange={e => setOTP(e.target.value)}
+            required
+          />
+          <button type="submit" className="btn solid" disabled={loading}>
+            {loading ? 'Verifying…' : 'Verify OTP'}
+          </button>
+        </form>
+      </div>
     </div>
   );
 }

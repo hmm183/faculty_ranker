@@ -64,7 +64,7 @@ const AdminFacultyPanel = () => {
           bg-gray-800 text-white
           border border-gray-700
           rounded
-          focus:outline-none focus:ring-2 focus:ring-purple-500
+          focus:outline-none focus:ring-2 focus:ring-terra
         "
       />
 

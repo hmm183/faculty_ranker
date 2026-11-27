@@ -1,7 +1,7 @@
 .profile-page-container {
   padding-top: 64px;
   min-height: calc(100vh - 64px);
-  background-color: #FAFAF7;
+  background-color: #EFECE5;
   display: flex;
   justify-content: center;
   align-items: flex-start;
@@ -12,27 +12,27 @@
   max-width: 700px;
   margin: 2rem 1rem;
   background-color: #FFFFFF;
-  border-radius: 0.5rem;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
-  border: 1px solid #E8E5DE;
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 2px rgba(21, 20, 18, 0.06), 0 2px 6px rgba(21, 20, 18, 0.04);
+  border: 1px solid #D4CEC2;
   padding: 2rem;
-  color: #1A1A1A;
+  color: #151412;
 }
 
 .profile-img {
-  width: 120px;
-  height: 120px;
+  width: 112px;
+  height: 136px;
   border-radius: 0.5rem;
   object-fit: cover;
   object-position: top;
   margin-bottom: 1rem;
-  border: 1px solid #E8E5DE;
+  border: 1px solid #D4CEC2;
 }
 
 .profile-name {
   font-size: 1.75rem;
   margin-bottom: 0.25rem;
-  color: #1A1A1A;
+  color: #151412;
   font-family: 'Playfair Display', Georgia, serif;
   font-weight: 700;
 }
@@ -40,16 +40,16 @@
 .profile-dept {
   font-size: 1rem;
   margin-bottom: 1.5rem;
-  color: #7A756B;
+  color: #4E4940;
 }
 
 .existing-ratings p {
   margin-bottom: 0.5rem;
-  color: #1A1A1A;
+  color: #151412;
 }
 
 .rating-groups {
-  border-top: 1px solid #E8E5DE;
+  border-top: 1px solid #D4CEC2;
   padding-top: 1.5rem;
   margin-top: 1.5rem;
 }
@@ -63,19 +63,19 @@
 
 .rating-group label {
   width: 120px;
-  color: #1A1A1A;
+  color: #151412;
   font-weight: 500;
 }
 
 .star {
   font-size: 1.75rem;
-  color: #E8E5DE;
+  color: #D4CEC2;
   cursor: pointer;
   transition: color 0.15s;
 }
 
 .star.filled {
-  color: #f59e0b;
+  color: #D97706;
 }
 
 .star.disabled-star {
@@ -86,27 +86,27 @@
   display: block;
   margin: 1.5rem auto 0;
   padding: 0.75rem 2rem;
-  background: #C2512A;
-  color: #fff;
+  background: #C8431F;
+  color: #FFFFFF;
   border: none;
-  border-radius: 0.375rem;
+  border-radius: 0.5rem;
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.15s;
+  transition: background-color 0.15s;
 }
 
 .submit-btn:hover:not(.disabled) {
-  background: #A23E1D;
+  background: #A63314;
 }
 
 .submit-btn.disabled {
-  background: #B5B0A5;
+  background: #918B7F;
   cursor: not-allowed;
 }
 
 .loading {
-  color: #7A756B;
+  color: #4E4940;
   padding: 3rem;
   text-align: center;
 }

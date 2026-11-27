@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import Seo from './Seo'
 import '../styles/Login.css'
@@ -82,43 +82,49 @@ export default function Login() {
   }
 
   return (
-    <div className="auth-page"><div className="auth-container">
-      <Seo
-        title="Log in - VIT-AP Faculty Ranker"
-        description="Log in to VIT-AP Faculty Ranker to rate your professors and add faculty."
-        path="/login"
-        noindex
-      />
-
-      <form onSubmit={handleSubmit} className="auth-form">
-        <h2>Login</h2>
-        <input
-          type="email"
-          name="email"
-          placeholder="Email"
-          value={loginData.email}
-          onChange={handleChange}
-          required
+    <div className="auth-page">
+      <Link to="/facultyList" className="auth-back-link">
+        ← Back to Faculty Ranker
+      </Link>
+      <div className="auth-container">
+        <Seo
+          title="Log in - VIT-AP Faculty Ranker"
+          description="Log in to VIT-AP Faculty Ranker to rate your professors and add faculty."
+          path="/login"
+          noindex
         />
-        <input
-          type="password"
-          name="password"
-          placeholder="Password"
-          value={loginData.password}
-          onChange={handleChange}
-          required
-        />
-        <button type="submit">Login</button>
 
-        <a href={`${API_URL}/api/auth/google`} className="google-login-btn">
-          <img src="https://i.postimg.cc/3NGKBY4V/google-icon.png" alt="Google" />
-          Login with Google
-        </a>
+        <form onSubmit={handleSubmit} className="auth-form">
+          <h2>Log in</h2>
+          <p className="auth-subtitle">Sign in with your @vitapstudent.ac.in email.</p>
+          <input
+            type="email"
+            name="email"
+            placeholder="Student email"
+            value={loginData.email}
+            onChange={handleChange}
+            required
+          />
+          <input
+            type="password"
+            name="password"
+            placeholder="Password"
+            value={loginData.password}
+            onChange={handleChange}
+            required
+          />
+          <button type="submit">Log in</button>
 
-        <p>
-          Don't have an account? <a href="/signup">Sign up</a>
-        </p>
-      </form>
-    </div></div>
+          <a href={`${API_URL}/api/auth/google`} className="google-login-btn">
+            <img src="https://i.postimg.cc/3NGKBY4V/google-icon.png" alt="Google" />
+            Continue with Google
+          </a>
+
+          <p>
+            Don't have an account? <Link to="/signup">Sign up</Link>
+          </p>
+        </form>
+      </div>
+    </div>
   )
 }

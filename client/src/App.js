@@ -22,7 +22,13 @@ import Directory from './pages/Directory';
 const ProtectedRoute = ({ children, requiresAdmin = false }) => {
   const { isAuthenticated, isAdmin, isBanned, loading } = useAuth();
 
-  if (loading) return <div>Loading...</div>;
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-paper text-sm font-medium text-muted">
+        Loading…
+      </div>
+    );
+  }
   if (isBanned) return <Navigate to="/verify" replace />;
   if (!isAuthenticated) return <Navigate to="/login" replace />;
   if (requiresAdmin && !isAdmin) return <Navigate to="/facultyList" replace />;

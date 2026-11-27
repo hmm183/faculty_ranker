@@ -33,6 +33,7 @@ export default function AddFaculty() {
     correction_rating: '',
     attendance_rating: ''
   })
+  const [previewUrl, setPreviewUrl] = useState('')
   const [error, setError] = useState('')
   const [isUploading, setIsUploading] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -42,6 +43,16 @@ export default function AddFaculty() {
   useEffect(() => {
     if (!isAuthenticated) navigate('/login')
   }, [isAuthenticated, navigate])
+
+  useEffect(() => {
+    if (!formData.image) {
+      setPreviewUrl('')
+      return undefined
+    }
+    const url = URL.createObjectURL(formData.image)
+    setPreviewUrl(url)
+    return () => URL.revokeObjectURL(url)
+  }, [formData.image])
 
   const handleChange = (e) => {
     const { name, value, files } = e.target
@@ -107,83 +118,134 @@ export default function AddFaculty() {
   const isDisabled = isUploading || isSubmitting
 
   const inputClass =
-    'w-full rounded-md border border-line bg-card px-4 py-3 text-sm text-ink placeholder-subtle shadow-card transition-colors focus:border-ink focus:ring-0 focus-visible:outline-none disabled:opacity-50'
+    'w-full rounded-lg border border-line bg-card-alt px-4 py-2.5 text-sm text-ink placeholder-subtle transition-colors focus:border-ink focus:bg-card focus:ring-0 focus-visible:outline-none disabled:opacity-50'
 
   return (
-    <div className="min-h-screen bg-paper px-5 py-14">
+    <div className="min-h-screen bg-paper px-5 py-12">
       <div className="mx-auto max-w-md rounded-card border border-line bg-card p-8 shadow-card">
-        <h2 className="font-display text-2xl font-bold text-ink">Add new faculty</h2>
-        <p className="mt-1 text-sm text-muted">Fill in the details below. An admin will verify the entry.</p>
+        <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-terra">
+          Submit Entry
+        </p>
+        <h2 className="mt-1 font-display text-2xl font-bold text-ink">Add new faculty</h2>
+        <p className="mt-1.5 text-sm text-muted">
+          Submit initial ratings (0 to 5). An admin reviews and verifies entries before they appear publicly.
+        </p>
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-          <input
-            name="name"
-            value={formData.name}
-            onChange={handleChange}
-            disabled={isDisabled}
-            placeholder="Faculty name"
-            className={inputClass}
-            required
-          />
-          <input
-            name="rating"
-            type="number"
-            step="0.1"
-            value={formData.rating}
-            onChange={handleChange}
-            disabled={isDisabled}
-            placeholder="Teaching rating (0–5)"
-            className={inputClass}
-            required
-          />
-          <input
-            name="correction_rating"
-            type="number"
-            step="0.1"
-            value={formData.correction_rating}
-            onChange={handleChange}
-            disabled={isDisabled}
-            placeholder="Correction rating (0–5)"
-            className={inputClass}
-            required
-          />
-          <input
-            name="attendance_rating"
-            type="number"
-            step="0.1"
-            value={formData.attendance_rating}
-            onChange={handleChange}
-            disabled={isDisabled}
-            placeholder="Attendance rating (0–5)"
-            className={inputClass}
-            required
-          />
           <div>
-            <label className="block text-sm font-medium text-muted mb-1.5">Photo (optional)</label>
+            <label htmlFor="faculty-name" className="mb-1 block text-xs font-bold uppercase tracking-wider text-muted">
+              Full Name
+            </label>
             <input
-              name="image"
-              type="file"
-              accept="image/*"
+              id="faculty-name"
+              name="name"
+              value={formData.name}
               onChange={handleChange}
               disabled={isDisabled}
-              className="w-full text-sm text-muted file:mr-3 file:rounded-md file:border file:border-line file:bg-paper file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-ink file:transition-colors hover:file:bg-line/50"
+              placeholder="e.g. Dr. Aby Abraham"
+              className={inputClass}
+              required
             />
           </div>
 
-          {error && <p className="text-sm text-score-low">{error}</p>}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div>
+              <label htmlFor="teaching-rating" className="mb-1 block text-xs font-bold uppercase tracking-wider text-muted">
+                Teaching
+              </label>
+              <input
+                id="teaching-rating"
+                name="rating"
+                type="number"
+                step="0.1"
+                min="0"
+                max="5"
+                value={formData.rating}
+                onChange={handleChange}
+                disabled={isDisabled}
+                placeholder="0 – 5"
+                className={inputClass}
+                required
+              />
+            </div>
+            <div>
+              <label htmlFor="correction-rating" className="mb-1 block text-xs font-bold uppercase tracking-wider text-muted">
+                Correction
+              </label>
+              <input
+                id="correction-rating"
+                name="correction_rating"
+                type="number"
+                step="0.1"
+                min="0"
+                max="5"
+                value={formData.correction_rating}
+                onChange={handleChange}
+                disabled={isDisabled}
+                placeholder="0 – 5"
+                className={inputClass}
+                required
+              />
+            </div>
+            <div>
+              <label htmlFor="attendance-rating" className="mb-1 block text-xs font-bold uppercase tracking-wider text-muted">
+                Attendance
+              </label>
+              <input
+                id="attendance-rating"
+                name="attendance_rating"
+                type="number"
+                step="0.1"
+                min="0"
+                max="5"
+                value={formData.attendance_rating}
+                onChange={handleChange}
+                disabled={isDisabled}
+                placeholder="0 – 5"
+                className={inputClass}
+                required
+              />
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="faculty-image" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted">
+              Portrait Photo (optional)
+            </label>
+            <div className="flex items-center gap-4">
+              {previewUrl && (
+                <img
+                  src={previewUrl}
+                  alt="Preview"
+                  className="h-20 w-16 shrink-0 rounded-md object-cover object-top ring-1 ring-black/15"
+                />
+              )}
+              <input
+                id="faculty-image"
+                name="image"
+                type="file"
+                accept="image/*"
+                onChange={handleChange}
+                disabled={isDisabled}
+                className="w-full text-sm text-muted file:mr-3 file:cursor-pointer file:rounded-md file:border file:border-line file:bg-card-alt file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-ink file:transition-colors hover:file:border-ink"
+              />
+            </div>
+          </div>
+
+          {error && <p className="text-sm font-medium text-score-low" role="alert">{error}</p>}
 
           <button
             type="submit"
             disabled={isDisabled}
-            className={`w-full rounded-md py-3 text-sm font-semibold text-white transition-colors ${
-              isDisabled ? 'bg-subtle cursor-not-allowed' : 'bg-terra hover:bg-terra-dark'
+            className={`w-full rounded-lg py-3 text-sm font-semibold text-white transition-colors ${
+              isDisabled ? 'cursor-not-allowed bg-subtle' : 'bg-terra hover:bg-terra-dark'
             }`}
           >
             {isUploading
               ? 'Uploading image…'
               : isSubmitting
               ? 'Submitting…'
-              : 'Add faculty'}
+              : 'Submit faculty'}
           </button>
         </form>
       </div>

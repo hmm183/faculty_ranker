@@ -1,9 +1,11 @@
 // src/pages/Directory.jsx
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { Search, X } from 'lucide-react';
 import { getFacultyPage } from '../services/facultyService';
 import Navbar from '../components/Navbar';
 import Seo, { SITE_URL } from '../components/Seo';
+import { computeOverallScore, formatScore, scoreClasses } from '../utils/score';
 
 const Directory = () => {
   const [faculties, setFaculties] = useState([]);
@@ -49,7 +51,7 @@ const Directory = () => {
   const scrollToSection = (id) => {
     const element = document.getElementById(`letter-${id}`);
     if (element) {
-      const top = element.getBoundingClientRect().top + window.scrollY - 80;
+      const top = element.getBoundingClientRect().top + window.scrollY - 84;
       window.scrollTo({ top, behavior: 'smooth' });
     }
   };
@@ -76,33 +78,50 @@ const Directory = () => {
 
       <Navbar />
 
-      <main className="mx-auto max-w-4xl px-5 pb-20 pt-10 sm:px-6">
-        <header className="mb-10">
-          <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">Faculty directory</h1>
-          <p className="mt-3 text-base text-muted">
-            Every verified VIT-AP faculty member, A to Z.
+      <main className="mx-auto max-w-5xl px-5 pb-20 pt-10 sm:px-6">
+        <header className="mb-8 border-b border-line pb-7">
+          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-terra">
+            Alphabetical Index
+          </p>
+          <div className="mt-2 flex flex-wrap items-baseline justify-between gap-3">
+            <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
+              Faculty directory
+            </h1>
+            {!loading && !error && (
+              <span className="rounded-md border border-line bg-card px-3 py-1 text-xs font-semibold text-ink shadow-sm tabular-nums">
+                {filteredFaculties.length} {filteredFaculties.length === 1 ? 'professor' : 'professors'}
+              </span>
+            )}
+          </div>
+          <p className="mt-2.5 text-base text-muted">
+            Every verified VIT-AP faculty member, A to Z, with quick overall ratings.
           </p>
         </header>
 
         {/* Filter input */}
-        <div className="mb-6 flex max-w-md items-center rounded-card border border-line bg-card shadow-card transition-shadow focus-within:border-ink">
+        <div className="mb-6 flex max-w-md items-center rounded-lg border border-[#B8B1A3] bg-card shadow-card transition-all focus-within:border-ink focus-within:ring-1 focus-within:ring-ink">
+          <Search className="ml-3.5 h-4 w-4 shrink-0 text-muted" />
           <input
             type="text"
-            placeholder="Filter by name"
+            placeholder="Filter by name…"
             aria-label="Filter directory by name"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full border-0 bg-transparent px-4 py-2.5 text-[15px] text-ink placeholder-subtle focus:ring-0 focus-visible:outline-none"
+            className="w-full border-0 bg-transparent px-3 py-2.5 text-[15px] text-ink placeholder-subtle focus:ring-0 focus-visible:outline-none"
           />
           {searchTerm && (
-            <button onClick={() => setSearchTerm('')} className="px-3 text-xs font-medium text-muted transition-colors hover:text-ink">
-              Clear
+            <button
+              onClick={() => setSearchTerm('')}
+              className="mr-1.5 rounded p-1 text-muted transition-colors hover:bg-paper hover:text-ink"
+              aria-label="Clear filter"
+            >
+              <X className="h-4 w-4" />
             </button>
           )}
         </div>
 
         {/* Letter jump nav */}
-        <nav aria-label="Jump to letter" className="mb-10 flex flex-wrap gap-1">
+        <nav aria-label="Jump to letter" className="mb-10 flex flex-wrap gap-1.5">
           {lettersRange.map((letter) => {
             const hasGroup = grouped[letter] && grouped[letter].length > 0;
             return (
@@ -110,10 +129,10 @@ const Directory = () => {
                 key={letter}
                 onClick={() => hasGroup && scrollToSection(letter)}
                 disabled={!hasGroup}
-                className={`h-8 w-8 rounded-md text-xs font-semibold transition-colors ${
+                className={`h-8 w-8 rounded-md text-xs font-bold transition-colors ${
                   hasGroup
-                    ? 'border border-line bg-card text-ink hover:border-ink hover:bg-ink hover:text-paper'
-                    : 'cursor-not-allowed text-stone-300'
+                    ? 'border border-line bg-card text-ink shadow-sm hover:border-obsidian hover:bg-obsidian hover:text-white'
+                    : 'cursor-not-allowed bg-card-alt text-[#C2BCB0]'
                 }`}
               >
                 {letter}
@@ -123,7 +142,7 @@ const Directory = () => {
           {grouped['#'] && grouped['#'].length > 0 && (
             <button
               onClick={() => scrollToSection('numeric')}
-              className="h-8 rounded-md border border-line bg-card px-3 text-xs font-semibold text-ink transition-colors hover:border-ink hover:bg-ink hover:text-paper"
+              className="h-8 rounded-md border border-line bg-card px-3 text-xs font-bold text-ink shadow-sm transition-colors hover:border-obsidian hover:bg-obsidian hover:text-white"
             >
               #
             </button>
@@ -131,10 +150,14 @@ const Directory = () => {
         </nav>
 
         {loading ? (
-          <p className="py-20 text-center text-muted">Loading directory…</p>
+          <div className="space-y-4">
+            {Array.from({ length: 4 }, (_, i) => (
+              <div key={i} className="h-32 animate-pulse rounded-card border border-line bg-card" />
+            ))}
+          </div>
         ) : error ? (
           <div className="rounded-card border border-line bg-card p-10 text-center shadow-card">
-            <p className="text-muted">{error}</p>
+            <p className="text-ink">{error}</p>
             <button
               onClick={() => window.location.reload()}
               className="mt-5 rounded-md bg-terra px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-terra-dark"
@@ -147,34 +170,45 @@ const Directory = () => {
             No faculty members match "{searchTerm}".
           </div>
         ) : (
-          <div className="space-y-10">
+          <div className="space-y-6">
             {sortedLetters.map((letter) => (
               <section
                 key={letter}
                 id={`letter-${letter === '#' ? 'numeric' : letter}`}
                 aria-labelledby={`heading-${letter === '#' ? 'numeric' : letter}`}
+                className="overflow-hidden rounded-card border border-line bg-card shadow-card"
               >
                 <h2
                   id={`heading-${letter === '#' ? 'numeric' : letter}`}
-                  className="mb-4 flex items-baseline gap-3 border-b-2 border-ink pb-2"
+                  className="flex items-baseline justify-between border-b border-line bg-card-alt px-5 py-3"
                 >
-                  <span className="font-display text-2xl font-bold">{letter}</span>
-                  <span className="text-sm text-muted">
+                  <span className="font-display text-xl font-bold text-ink">{letter}</span>
+                  <span className="text-xs font-semibold text-subtle">
                     {grouped[letter].length} {grouped[letter].length === 1 ? 'professor' : 'professors'}
                   </span>
                 </h2>
 
-                <ul className="grid gap-x-8 sm:grid-cols-2 md:grid-cols-3">
-                  {grouped[letter].map((faculty) => (
-                    <li key={faculty._id} className="border-b border-line/60">
-                      <Link
-                        to={`/faculty/${faculty._id}`}
-                        className="block truncate py-2.5 text-sm transition-colors hover:text-terra"
-                      >
-                        {faculty.name}
-                      </Link>
-                    </li>
-                  ))}
+                <ul className="grid divide-y divide-line-subtle sm:grid-cols-2 lg:grid-cols-3 sm:divide-y-0">
+                  {grouped[letter].map((faculty) => {
+                    const avg = computeOverallScore(faculty);
+                    return (
+                      <li key={faculty._id} className="border-b border-line-subtle">
+                        <Link
+                          to={`/faculty/${faculty._id}`}
+                          className="flex items-center justify-between gap-3 px-5 py-3 text-sm font-medium text-ink transition-colors hover:bg-card-alt hover:text-terra"
+                        >
+                          <span className="truncate">{faculty.name}</span>
+                          <span
+                            className={`shrink-0 rounded px-1.5 py-0.5 text-[11px] font-bold tabular-nums ${scoreClasses(
+                              avg
+                            )}`}
+                          >
+                            {formatScore(avg)}
+                          </span>
+                        </Link>
+                      </li>
+                    );
+                  })}
                 </ul>
               </section>
             ))}
@@ -182,8 +216,11 @@ const Directory = () => {
         )}
 
         {!loading && sortedLetters.length > 0 && (
-          <div className="mt-14 text-center">
-            <button onClick={scrollToTop} className="text-sm text-muted transition-colors hover:text-ink">
+          <div className="mt-12 text-center">
+            <button
+              onClick={scrollToTop}
+              className="rounded-md border border-line bg-card px-4 py-2 text-xs font-semibold text-ink shadow-sm transition-colors hover:border-ink"
+            >
               ↑ Back to top
             </button>
           </div>
