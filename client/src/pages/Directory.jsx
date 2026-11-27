@@ -1,11 +1,17 @@
 // src/pages/Directory.jsx
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, X } from 'lucide-react';
 import { getFacultyPage } from '../services/facultyService';
 import Navbar from '../components/Navbar';
 import Seo, { SITE_URL } from '../components/Seo';
-import { computeOverallScore, formatScore, scoreClasses } from '../utils/score';
+import {
+  computeOverallScore,
+  formatScore,
+  scoreClasses,
+  splitFacultyTitle,
+  stripFacultyTitle,
+} from '../utils/score';
 
 const Directory = () => {
   const [faculties, setFaculties] = useState([]);
@@ -28,23 +34,42 @@ const Directory = () => {
     fetchAllFaculty();
   }, []);
 
-  const filteredFaculties = faculties.filter((f) =>
-    (f.name || '').toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredFaculties = useMemo(() => {
+    const q = searchTerm.trim().toLowerCase();
+    if (!q) return faculties;
+    return faculties.filter((f) => {
+      const full = (f.name || '').toLowerCase();
+      const stripped = stripFacultyTitle(f.name).toLowerCase();
+      return full.includes(q) || stripped.includes(q);
+    });
+  }, [faculties, searchTerm]);
 
-  const grouped = filteredFaculties.reduce((acc, f) => {
-    const firstLetter = (f.name || '').trim().charAt(0).toUpperCase();
-    const letter = /^[A-Z]$/.test(firstLetter) ? firstLetter : '#';
-    if (!acc[letter]) acc[letter] = [];
-    acc[letter].push(f);
-    return acc;
-  }, {});
+  const { grouped, sortedLetters } = useMemo(() => {
+    const groups = filteredFaculties.reduce((acc, f) => {
+      const sortName = stripFacultyTitle(f.name);
+      const firstLetter = sortName.charAt(0).toUpperCase();
+      const letter = /^[A-Z]$/.test(firstLetter) ? firstLetter : '#';
+      if (!acc[letter]) acc[letter] = [];
+      acc[letter].push(f);
+      return acc;
+    }, {});
 
-  const sortedLetters = Object.keys(grouped).sort((a, b) => {
-    if (a === '#') return 1;
-    if (b === '#') return -1;
-    return a.localeCompare(b);
-  });
+    Object.keys(groups).forEach((letter) => {
+      groups[letter].sort((a, b) =>
+        stripFacultyTitle(a.name).localeCompare(stripFacultyTitle(b.name), undefined, {
+          sensitivity: 'base',
+        })
+      );
+    });
+
+    const letters = Object.keys(groups).sort((a, b) => {
+      if (a === '#') return 1;
+      if (b === '#') return -1;
+      return a.localeCompare(b);
+    });
+
+    return { grouped: groups, sortedLetters: letters };
+  }, [filteredFaculties]);
 
   const lettersRange = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 
@@ -94,7 +119,7 @@ const Directory = () => {
             )}
           </div>
           <p className="mt-2.5 text-base text-muted">
-            Every verified VIT-AP faculty member, A to Z, with quick overall ratings.
+            Sorted A to Z by first name (titles like Dr., Prof., Mr., Ms. are ignored when alphabetizing).
           </p>
         </header>
 
@@ -191,13 +216,17 @@ const Directory = () => {
                 <ul className="grid divide-y divide-line-subtle sm:grid-cols-2 lg:grid-cols-3 sm:divide-y-0">
                   {grouped[letter].map((faculty) => {
                     const avg = computeOverallScore(faculty);
+                    const { title, rest } = splitFacultyTitle(faculty.name);
                     return (
                       <li key={faculty._id} className="border-b border-line-subtle">
                         <Link
                           to={`/faculty/${faculty._id}`}
-                          className="flex items-center justify-between gap-3 px-5 py-3 text-sm font-medium text-ink transition-colors hover:bg-card-alt hover:text-terra"
+                          className="group flex items-center justify-between gap-3 px-5 py-3 text-sm transition-colors hover:bg-card-alt"
                         >
-                          <span className="truncate">{faculty.name}</span>
+                          <span className="truncate font-semibold text-ink transition-colors group-hover:text-terra">
+                            {title && <span className="font-normal text-subtle">{title} </span>}
+                            {rest}
+                          </span>
                           <span
                             className={`shrink-0 rounded px-1.5 py-0.5 text-[11px] font-bold tabular-nums ${scoreClasses(
                               avg

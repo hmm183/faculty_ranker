@@ -43,12 +43,46 @@ export function getTotalRatingsCount(faculty) {
   );
 }
 
+const TITLE_PREFIX_RE =
+  /^(?:(?:prof(?:essor)?|dr|mrs?|ms|miss|mx|shri|smt|sri|er)\s*\.+\s*|(?:prof(?:essor)?|dr|mrs?|ms|miss|mx|shri|smt|sri|er)(?=\s|$))/i;
+
+/**
+ * Splits leading academic/honorific titles (e.g. "Dr.", "Prof.", "Mr.", "Ms.")
+ * from the professor's real name, including malformed entries like "Dr.Name" or "Dr .Name".
+ */
+export function splitFacultyTitle(name) {
+  const original = (name || '').trim();
+  if (!original) return { title: '', rest: '' };
+
+  let rest = original;
+  const titles = [];
+
+  while (TITLE_PREFIX_RE.test(rest)) {
+    const match = rest.match(TITLE_PREFIX_RE);
+    if (!match) break;
+    const cleanedTitle = match[0].trim().replace(/\s*\./g, '.');
+    titles.push(cleanedTitle);
+    rest = rest.slice(match[0].length).trim();
+  }
+
+  if (!rest) {
+    return { title: '', rest: original };
+  }
+
+  return {
+    title: titles.join(' '),
+    rest,
+  };
+}
+
+export function stripFacultyTitle(name) {
+  return splitFacultyTitle(name).rest;
+}
+
 export function getInitials(name) {
-  if (!name) return '?';
-  const cleaned = name
-    .replace(/^(dr\.?|prof\.?|mr\.?|ms\.?|mrs\.?)\s+/i, '')
-    .trim();
-  const parts = cleaned.split(/\s+/).filter(Boolean);
+  const cleaned = stripFacultyTitle(name);
+  if (!cleaned) return '?';
+  const parts = cleaned.split(/[\s.]+/).filter(Boolean);
   if (parts.length === 0) return '?';
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
