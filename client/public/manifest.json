@@ -1,6 +1,7 @@
 {
-  "short_name": "VIT-AP Faculty Ranker",
+  "short_name": "Faculty Ranker",
   "name": "VIT-AP Faculty Ranker",
+  "description": "Search and rate professors at VIT-AP University.",
   "icons": [
     {
       "src": "favicon.ico",
@@ -18,8 +19,8 @@
       "sizes": "512x512"
     }
   ],
-  "start_url": ".",
+  "start_url": "/facultyList",
   "display": "standalone",
-  "theme_color": "#000000",
-  "background_color": "#ffffff"
+  "theme_color": "#111827",
+  "background_color": "#111827"
 }
